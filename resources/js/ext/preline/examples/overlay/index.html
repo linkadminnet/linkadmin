@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSOverlay basic demo — preline 5 标准弹窗</title>
+  <!-- Tailwind v4 Play CDN（demo 演示用，生产项目应走本地构建） -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- preline 5 UMD（来自 ext/preline/dist/）—— 直接 script 加载 -->
+  <script src="../../dist/index.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased p-8">
+
+  <div class="max-w-3xl mx-auto">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold mb-2">🪟 HSOverlay basic demo</h1>
+      <p class="text-slate-600">
+        preline 5 overlay 组件的标准用法（不带 iframe 扩展）。
+        <strong>v2.12 iframe 扩展保持完全向后兼容</strong>——下面所有 modal 不使用 <code>[--iframe-url]</code>,行为与原版一致。
+      </p>
+      <p class="text-xs text-slate-500 mt-2">
+        详见 <code>iframe.html</code>（iframe 扩展 demo） · 源码 <code>resources/js/ext/preline/src/plugins/overlay/</code>
+      </p>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 基本 modal（标准 preline 写法，无 iframe）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-3">1️⃣ 标准 modal</h2>
+
+      <button type="button" data-hs-overlay="#basic-modal"
+        class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg">
+        打开 modal
+      </button>
+
+      <div id="basic-modal" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="basic-modal-label">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto">
+          <div class="flex flex-col bg-white border border-slate-200 shadow-sm shadow-slate-200/50 rounded-xl pointer-events-auto">
+            <div class="flex justify-between items-center py-3 px-4 border-b border-slate-200">
+              <h3 id="basic-modal-label" class="font-bold text-gray-800">📝 标准 modal</h3>
+              <button type="button" data-hs-overlay="#basic-modal" aria-label="Close"
+                class="size-8 inline-flex justify-center items-center rounded-full text-gray-800 hover:bg-gray-100">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="p-4 overflow-y-auto">
+              <p class="text-gray-800">
+                这是 preline 5 overlay 的标准用法,所有内容直接在同一个 HTML 里编写。
+                想加载远程页面请看 <a href="iframe.html" class="text-blue-600 underline">iframe.html demo</a>。
+              </p>
+            </div>
+            <div class="flex justify-end items-center gap-x-2 py-3 px-4 border-t border-slate-200">
+              <button type="button" data-hs-overlay="#basic-modal"
+                class="py-2 px-3 text-sm rounded-lg border border-gray-200 bg-white text-gray-800 hover:bg-gray-50">
+                关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- static backdrop（点遮罩不关闭）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">2️⃣ static backdrop</h2>
+      <p class="text-xs text-slate-500 mb-3">点遮罩不关闭,只能点按钮关闭。配 <code>[--overlay-backdrop:static]</code>。</p>
+
+      <button type="button" data-hs-overlay="#static-modal"
+        class="px-4 py-2 bg-slate-700 text-white hover:bg-slate-800 rounded-lg">
+        打开 static modal
+      </button>
+
+      <div id="static-modal" class="hs-overlay [--overlay-backdrop:static] hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="static-modal-label">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto">
+          <div class="flex flex-col bg-white border border-slate-200 shadow-sm shadow-slate-200/50 rounded-xl pointer-events-auto">
+            <div class="flex justify-between items-center py-3 px-4 border-b border-slate-200">
+              <h3 id="static-modal-label" class="font-bold text-gray-800">🔒 static backdrop</h3>
+              <button type="button" data-hs-overlay="#static-modal" aria-label="Close"
+                class="size-8 inline-flex justify-center items-center rounded-full text-gray-800 hover:bg-gray-100">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="p-4 overflow-y-auto">
+              <p class="text-gray-800 text-sm">
+                点遮罩不会关闭（要显式按 × 按钮或 ESC 也能关）。这与 modal.js 的 <code>closeOnBackdrop: false</code> 等价。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 编程式 API（HSOverlay.open()）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">3️⃣ 编程式 API</h2>
+      <p class="text-xs text-slate-500 mb-3">用 JS 调用 <code>HSOverlay.open('#id')</code> 打开,无需 trigger button。</p>
+
+      <button type="button" id="js-open-prog"
+        class="px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg">
+        JS 打开
+      </button>
+
+      <div id="prog-modal" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="prog-modal-label">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto">
+          <div class="flex flex-col bg-white border border-slate-200 shadow-sm shadow-slate-200/50 rounded-xl pointer-events-auto">
+            <div class="flex justify-between items-center py-3 px-4 border-b border-slate-200">
+              <h3 id="prog-modal-label" class="font-bold text-gray-800">⚙️ 编程式打开</h3>
+              <button type="button" data-hs-overlay="#prog-modal" aria-label="Close"
+                class="size-8 inline-flex justify-center items-center rounded-full text-gray-800 hover:bg-gray-100">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="p-4 overflow-y-auto">
+              <p class="text-gray-800 text-sm">通过 <code>HSOverlay.open('#prog-modal')</code> 静态方法打开,无 trigger button。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 对照表：modal.js vs overlay v2.12 扩展 -->
+    <!-- ============================================================ -->
+    <section class="bg-slate-900 text-slate-100 p-6 rounded-xl mb-6">
+      <h2 class="text-lg font-semibold mb-3">📋 对照表:modal.js ↔ overlay v2.12 扩展</h2>
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="text-left border-b border-slate-700">
+            <th class="py-2 pr-4 font-mono text-emerald-400">modal.js (imperative)</th>
+            <th class="py-2 font-mono text-blue-400">overlay v2.12 (declarative)</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">open(url, title)</td>
+            <td class="py-2 text-slate-300">[--iframe-url]:'...' [--modal-title]:'...'</td>
+          </tr>
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">{ size: 'lg' }</td>
+            <td class="py-2 text-slate-300">[--size]:'lg'</td>
+          </tr>
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">{ width: '800px' }</td>
+            <td class="py-2 text-slate-300">[--width]:'800px'</td>
+          </tr>
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">{ height: '80%' }</td>
+            <td class="py-2 text-slate-300">[--height]:'80%'</td>
+          </tr>
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">{ autoHeight: true }</td>
+            <td class="py-2 text-slate-300">[--auto-height]:true</td>
+          </tr>
+          <tr class="border-b border-slate-800">
+            <td class="py-2 pr-4 text-slate-300">{ closeOnBackdrop: false }</td>
+            <td class="py-2 text-slate-300">[--overlay-backdrop:static]</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-slate-300">{ onClose: cb }</td>
+            <td class="py-2 text-slate-300">HSOverlay.on(id, 'close', cb)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="text-xs text-slate-400 mt-3">
+        ✅ v2.12 扩展保持 100% 向后兼容 —— 未使用 <code>[--iframe-url]</code> 的 overlay 行为与 v5.0.0 完全一致。
+      </p>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 mt-12 pb-8">
+      <p>详见 <code>resources/js/ext/preline/src/plugins/overlay/</code></p>
+      <p class="mt-1">运行: <code class="px-2 py-1 bg-slate-100 rounded text-slate-700">npx serve examples/</code></p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('js-open-prog').addEventListener('click', () => {
+      if (window.HSOverlay) {
+        HSOverlay.open('#prog-modal');
+      } else {
+        alert('preline UMD 未加载');
+      }
+    });
+  </script>
+</body>
+</html>

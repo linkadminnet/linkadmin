@@ -1,0 +1,553 @@
+/*!
+ * tabulator-tailwind.css — Tabulator 6.5.3 主题对齐 Tailwind 4.3.3 (v2.X)
+ *
+ * 设计语言：与 linkadmin admin shell 一致（slate / blue / emerald / rose + 圆角 6px + 阴影）。
+ * 用 CSS 变量覆盖 Tabulator 6.x 的 --tabulator-* 系列 token；少量无法 token 化的
+ * 直接覆写 .tabulator-* 选择器（如 sortable arrow / pagination / loader）。
+ *
+ * ⚠️ 不引入 Tailwind 工具类 safelist：所有颜色都是 Tabulator 自身 CSS class 持有，
+ * 不会被 Tailwind v4 静态扫描器抓到（class 名都以 tabulator- 前缀）。
+ *
+ * 加载顺序（admin/crud/tabulator.blade.php）：
+ *   tabulator-6.5.3.min.css → tabulator-tailwind.css → app.css（admin）
+ * ========================================================================== */
+
+:root {
+    /* === 颜色基座：全部从框架设计 token 派生 → 换主题色板 / 切暗色时表格跟着变 ===
+     * ⚠️ 只用 --background / --border / --foreground / --primary 这四个**原始 token**
+     *    （@theme 非 inline → 运行时是真正的 CSS 变量）；--color-muted 之类是 @theme inline，运行时不存在。
+     * ⚠️ admin.css 里有同名 token 的缓存兜底副本（!important）—— 两边必须同步。 */
+    --tabulator-border-color:        color-mix(in oklab, var(--border) 55%, var(--background));
+    --tabulator-header-border-color: var(--tabulator-border-color);
+    --tabulator-row-border-color:    var(--tabulator-border-color);
+
+    /* === 表头 === */
+    --tabulator-header-background-color: var(--background);
+    --tabulator-header-text-color:       var(--foreground);
+    --tabulator-header-padding:          10px 14px;  /* 默认 8px 12px，更宽松 */
+
+    /* === 文字 / 行 === */
+    --tabulator-text-color:  var(--foreground);
+    /* ★ 表格正文统一 **14px**（原来 13px） */
+    --tabulator-text-size:  14px;
+
+    --tabulator-row-background-color:        var(--background);
+    --tabulator-row-alt-background-color:    color-mix(in oklab, var(--foreground) 3%, var(--background));
+    --tabulator-row-hover-background-color:  color-mix(in oklab, var(--foreground) 6%, var(--background));
+    --tabulator-row-selected-background-color:       color-mix(in oklab, var(--primary) 10%, var(--background));
+    --tabulator-row-selected-hover-background-color: color-mix(in oklab, var(--primary) 18%, var(--background));
+    --tabulator-row-selected-text-color:            var(--primary);
+
+    /* === 分页栏 === */
+    --tabulator-pagination-background-color:     color-mix(in oklab, var(--foreground) 3%, var(--background));
+    --tabulator-pagination-button-color:         var(--background);
+    --tabulator-pagination-button-background-color: var(--background);
+    --tabulator-page-button-background-color:    var(--background);
+    --tabulator-page-button-text-color:          color-mix(in oklab, var(--foreground) 80%, transparent);
+    --tabulator-page-button-hover-background-color: color-mix(in oklab, var(--primary) 10%, var(--background));
+    --tabulator-page-button-hover-text-color:       var(--primary);
+    --tabulator-page-button-active-background-color: var(--primary);
+    --tabulator-page-button-active-text-color:       var(--primary-foreground, #ffffff);
+
+    /* === 单元格 === */
+    --tabulator-cell-padding: 10px 14px;
+    --tabulator-edit-box-color:            var(--foreground);
+    --tabulator-edit-box-background-color: var(--background);
+    --tabulator-edit-box-border-color:     var(--primary);
+    --tabulator-edit-box-focus-border-color: var(--primary);
+    --tabulator-edit-box-shadow-color:     color-mix(in oklab, var(--primary) 15%, transparent);
+
+    /* === 字体 === */
+    --tabulator-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+        'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* ==========================================================================
+ * 容器
+ * ========================================================================== */
+
+.tabulator {
+    border: 1px solid var(--tabulator-border-color);
+    /* ★ 上边框**让给表头画**（`.tabulator-header` 的 border-top）——
+     *   表头的上边框与表格外框**同色同宽**（需求：header 的上 border 样式与表格整体 border 一致），
+     *   两边都画会叠成 2px 的双线 ⇒ 这里去掉外框的上边框，让表头那根就是表格的上边框。
+     *   ⚠️ 表头被隐藏时（headerVisible:false）上边框会没人画 → 下面有 :has() 兜底。 */
+    border-top: none;
+    /* border-radius: 0.75rem  ——  v3.6 去掉直角改成方角,与外层卡片融为一体 */
+    overflow: hidden;
+    font-size: var(--tabulator-text-size);
+    background: var(--tabulator-row-background-color);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);  /* slate-900/4 */
+}
+
+/* 表头被隐藏 → 上边框还给表格外框（否则表格顶边没线） */
+.tabulator:has(> .tabulator-header.tabulator-header-hidden) {
+    border-top: 1px solid var(--tabulator-border-color);
+}
+
+/* ==========================================================================
+ * vendor 写死、token 覆盖不到的几处（不补的话暗色下会露出亮线 / 白底）
+ * ========================================================================== */
+
+/* ⚠️ 单元格那条 vendor 规则是 `.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right`（4 个类），
+   覆盖它的选择器必须 ≥ 4 个类，否则按特异性输掉。 */
+.tabulator .tabulator-col.tabulator-frozen.tabulator-frozen-left,
+.tabulator .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+    border-right-color: color-mix(in oklab, var(--foreground) 15%, var(--background));
+}
+.tabulator .tabulator-col.tabulator-frozen.tabulator-frozen-right,
+.tabulator .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+    border-left-color: color-mix(in oklab, var(--foreground) 15%, var(--background));
+}
+.tabulator .tabulator-footer { border-top-color: var(--tabulator-border-color); }
+.tabulator .tabulator-tableholder .tabulator-table {
+    background-color: var(--tabulator-row-background-color);
+    color: var(--tabulator-text-color);
+}
+
+/* ==========================================================================
+ * 表头
+ * ========================================================================== */
+
+.tabulator .tabulator-header {
+    background: var(--tabulator-header-background-color);
+    /*
+     *   ① **上边框** —— 原来 v3.6 把它去掉了（`border-top:none`）⇒ 表头上沿没有自己的线；
+     *      现在**恢复**，颜色 = 表格外框色（`--tabulator-border-color`）⇒ 与整体 border 同色同宽。
+     *      （外框的上边框已让给表头画 ⇒ 顶边仍是 1px，不叠成 2px）
+     *   ② **下边框** —— vendor 后一条规则给的是 **2px** solid #dee2e6 ⇒ 改回 **1px**，
+     *      **颜色不变**（仍是 #dee2e6）。 */
+    border-top: 1px solid var(--tabulator-border-color);
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 15%, var(--background));
+}
+
+/* 列容器：flex 居中 + 圆角选中感 */
+.tabulator .tabulator-header .tabulator-col,
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group {
+    background: transparent;
+    color: var(--tabulator-header-text-color);
+    font-weight: 600;
+    /* ★ 表头字号与正文一致 = 14px（原来 11px，比正文还小） */
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    /* ★ 列**分隔线** —— 原来这里是 `border-right: none`，
+     *   把 vendor tabulator-6.5.3.min.css 自带的 `border-right:1px solid #dee2e6` 抹掉了
+     *   ⇒ 全站表格（框架 + 全部插件）**列与列之间都没有竖线**，看着像一整块。
+     *   改回 1px 竖线，用与表格外框同一个 token（slate-200）；
+     *   表头与表体的竖线连成一条直线（最后一列不画，见下面的 :last-child）。 */
+    border-right: 1px solid var(--tabulator-border-color);
+}
+
+.tabulator .tabulator-header .tabulator-col:last-child {
+    border-right: none;
+}
+
+/* ⚠️ 冻结列（操作列 / 勾选列）必须自带**不透明**背景。
+ *
+ * 上面那条 `.tabulator-col { background: transparent; }` 覆盖了 vendor 的
+ * `background:#fff` —— 对普通列没问题（表头容器 `.tabulator-header` 自己是白的），
+ * 但冻结列是 `position:sticky` + `z-index:11`（vendor 的 `.tabulator-frozen`），
+ * 横滚时**其它列的表头文字会从它底下透出来**（看着像「操作」两个字浮在别的列头上）。
+ *
+ * vendor 原本靠 `.tabulator-frozen { background-color: inherit; }` 兜底，
+ * 但表头那一列的父级 `.tabulator-headers` 自身没有背景 → inherit 仍是透明 →
+ * 必须在这里显式给不透明色。
+ *
+ * ⚠️ 行内的冻结单元格不用管：它的父级 `.tabulator-row` 有背景（白 / 隔行 / hover /
+ *   选中），`inherit` 能正确跟随，所以那里保持现状。
+ */
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen,
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group.tabulator-frozen {
+    background: var(--tabulator-header-background-color);
+}
+
+/* 列内 padding 收紧，给过滤行留空间 */
+.tabulator .tabulator-header .tabulator-col-content {
+    padding: var(--tabulator-header-padding);
+}
+
+/* 列标题文字：换行 + 中等字间距 */
+.tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+/* 列标题 hover：轻微高亮 */
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover {
+    background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--foreground) 5%, transparent));
+}
+
+/* 排序箭头：更大、更居中、激活时蓝 */
+.tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
+    right: 8px;
+}
+.tabulator .tabulator-header .tabulator-col .tabulator-col-sorter .tabulator-arrow {
+    border-bottom: 5px solid color-mix(in oklab, var(--foreground) 25%, var(--background));
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    transition: border-color 0.15s;
+}
+.tabulator .tabulator-header .tabulator-col[aria-sort="asc"] .tabulator-col-sorter .tabulator-arrow {
+    border-bottom-color: var(--primary);
+}
+.tabulator .tabulator-header .tabulator-col[aria-sort="desc"] .tabulator-col-sorter .tabulator-arrow {
+    border-top: 5px solid var(--primary);
+    border-bottom: none;
+}
+.tabulator .tabulator-header .tabulator-col[aria-sort="asc"] .tabulator-col-sorter::after,
+.tabulator .tabulator-header .tabulator-col[aria-sort="desc"] .tabulator-col-sorter::after {
+    display: none;
+}
+
+/* ==========================================================================
+ * 列头过滤（headerFilter）
+ * ========================================================================== */
+
+.tabulator .tabulator-header .tabulator-col .tabulator-header-filter {
+    padding: 0 14px 10px;
+    position: relative;
+    overflow: visible;
+}
+.tabulator .tabulator-header .tabulator-col .tabulator-header-filter textarea {
+    display: none;
+}
+
+.tabulator .tabulator-header .tabulator-header-filter input,
+.tabulator .tabulator-header .tabulator-header-filter select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;            /* rounded-md */
+    padding: 6px 10px;
+    font-size: 12px;
+    background: var(--background);
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tabulator .tabulator-header .tabulator-header-filter input::placeholder {
+    color: color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+.tabulator .tabulator-header .tabulator-header-filter input:focus,
+.tabulator .tabulator-header .tabulator-header-filter select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 15%, transparent);
+    outline: none;
+}
+
+/* ==========================================================================
+ * 行
+ * ========================================================================== */
+
+.tabulator .tabulator-row {
+    border-bottom: 1px solid var(--tabulator-row-border-color);
+    background: var(--tabulator-row-background-color);
+    transition: background-color 0.12s;
+    min-height: 48px;                  /* 加大行高，更舒展 */
+}
+
+.tabulator .tabulator-row.tabulator-row-even {
+    background: var(--tabulator-row-alt-background-color);
+}
+
+.tabulator .tabulator-row:hover,
+.tabulator .tabulator-row.tabulator-row-even:hover {
+    background: var(--tabulator-row-hover-background-color);
+}
+
+/* 选中行 */
+.tabulator .tabulator-row.tabulator-selected,
+.tabulator .tabulator-row.tabulator-selected:hover {
+    background: var(--tabulator-row-selected-background-color);
+}
+.tabulator .tabulator-row.tabulator-selected .tabulator-cell {
+    color: var(--tabulator-row-selected-text-color);
+}
+
+/* ==========================================================================
+ * 单元格
+ * ========================================================================== */
+
+.tabulator .tabulator-cell {
+    padding: var(--tabulator-cell-padding);
+    color: var(--tabulator-text-color);
+    /* ★ 单元格**列分隔线** —— 同上：原来 `border-right:none`
+     *   抹掉了 vendor 的竖线 ⇒ 全站表格列间没有分隔。
+     *   颜色与表头竖线一致（`--tabulator-border-color`）⇒ 竖线从表头连到表体。 */
+    border-right: 1px solid var(--tabulator-border-color);
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+/* 最后一列不画右边线 —— 它已经贴着表格外框了（再画一根会变成双线）。
+ *
+ * ⚠️ **必须用 `:last-of-type` 而不是 `:last-child`** —— Tabulator 在**每一列后面**插一个
+ *   `<span class="tabulator-col-resize-handle">`（拖拽列宽的透明命中区）
+ *   ⇒ 行的最后一个子元素是那个 span，不是最后一格 ⇒ `:last-child` 匹配不到。
+ *   （列是 `<div>`、handle 是 `<span>` ⇒ 同类型里最后一个 = 最后一列 ✓） */
+.tabulator .tabulator-cell:last-of-type {
+    border-right: none;
+}
+
+.tabulator .tabulator-cell.tabulator-editing {
+    border: 2px solid var(--tabulator-edit-box-border-color);
+    box-shadow: 0 0 0 4px var(--tabulator-edit-box-shadow-color);
+    padding: 8px 12px;
+    border-radius: 0.375rem;
+}
+
+/* 操作列右对齐 */
+.tabulator .col-actions { text-align: right; }
+
+/* 复选框列居中 */
+.tabulator .col-check { text-align: center; }
+
+/* ==========================================================================
+ * 分页栏
+ * ========================================================================== */
+
+.tabulator .tabulator-footer {
+    background: var(--tabulator-pagination-background-color);
+    /* border-top: 1px solid ...  ——  v3.6 去掉,与外层 .tabulator 底边共用一根线 */
+    padding: 10px 18px;
+    color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    font-size: 13px;
+}
+
+.tabulator .tabulator-footer .tabulator-paginator {
+    color: color-mix(in oklab, var(--foreground) 55%, transparent);
+    font-size: 13px;
+    /*
+     * ★ 整排**垂直居中** —— 原来这排是 inline 元素（按钮 / 页码 / 每页下拉），
+     *   彼此按**基线**对齐：按钮高 32px、select 高 32px、label 是纯文字
+     *   → 三者的基线不在同一条线上 → 看着整排是歪的。
+     *   改 flex + align-items:center → 全部按**中线**对齐。
+     */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* 「每页」label：与下拉之间留一点距离，其余间距由 paginator 的 gap 统一 */
+.tabulator .tabulator-footer .tabulator-paginator > label {
+    color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    margin-right: 2px;
+}
+
+/* 页码容器：自身也是 flex 项 → 内部按钮同样按中线排 */
+.tabulator .tabulator-footer .tabulator-pages {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 分页按钮（First / Prev / 页码 / Next / Last）通用样式 */
+.tabulator .tabulator-footer .tabulator-page,
+.tabulator .tabulator-footer .tabulator-paginator > button {
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    margin: 0;                       /* 间距统一交给 paginator 的 gap */
+    padding: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    background: var(--background);
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+    min-width: 36px;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+}
+.tabulator .tabulator-footer .tabulator-page:hover:not(.is-disabled),
+.tabulator .tabulator-footer .tabulator-paginator > button:hover:not([disabled]) {
+    background: color-mix(in oklab, var(--primary) 10%, var(--background));
+    border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+    color: var(--primary);
+    z-index: 1;
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+}
+.tabulator .tabulator-footer .tabulator-page.is-disabled,
+.tabulator .tabulator-footer .tabulator-paginator > button[disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 当前页：蓝色填充 + 微阴影 */
+.tabulator .tabulator-footer .tabulator-page.is-active,
+.tabulator .tabulator-footer .tabulator-page.active {
+    background: var(--tabulator-page-button-active-background-color);
+    border-color: var(--tabulator-page-button-active-background-color);
+    color: var(--tabulator-page-button-active-text-color);
+    box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--primary) 25%, transparent);
+    z-index: 1;
+}
+.tabulator .tabulator-footer .tabulator-page.is-active:hover,
+.tabulator .tabulator-footer .tabulator-page.active:hover {
+    background: color-mix(in oklab, var(--primary) 88%, black);
+    border-color: color-mix(in oklab, var(--primary) 88%, black);
+    color: var(--primary-foreground, #ffffff);
+}
+
+/* 当前页邻居（左右各 1 个）淡化：给视觉缓冲
+   但保留实现以简化 */
+.tabulator .tabulator-footer .tabulator-page:not(.is-active):not(.active):first-child,
+.tabulator .tabulator-footer .tabulator-page:not(.is-active):not(.active):last-child {
+    /* placeholder for future */
+}
+
+/* First / Prev / Next / Last：**用文字**（首页 / 上一页 / 下一页 / 末页），不再画 chevron 图标。
+   ⚠ 之前靠 `font-size:0` 隐藏文字 + `::before` 画 SVG → 图标只有 14px 见方，
+     与 32px 高的按钮对不齐（看着就是「没垂直居中」）→ 索性去掉图标，直接用文字。 */
+
+/* Page size 选择器：仿下拉按钮（带 chevron） */
+.tabulator .tabulator-footer .tabulator-page-size {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    padding: 0 28px 0 10px;
+    height: 32px;
+    /* 与后面的翻页按钮拉开一档（「每页 N 条」是一组，翻页按钮是另一组） */
+    margin: 0 10px 0 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    background: var(--background)
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")
+        right 10px center / 12px no-repeat;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+}
+.tabulator .tabulator-footer .tabulator-page-size:hover {
+    border-color: color-mix(in oklab, var(--foreground) 25%, var(--background));
+}
+.tabulator .tabulator-footer .tabulator-page-size:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 15%, transparent);
+    outline: none;
+}
+
+/* 计数文本（左下 "Showing X-Y of N rows"）：行内 chip 风格 */
+.tabulator .tabulator-footer .tabulator-counter {
+    color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.tabulator .tabulator-footer .tabulator-counter::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='8' y1='6' x2='21' y2='6'/><line x1='8' y1='12' x2='21' y2='12'/><line x1='8' y1='18' x2='21' y2='18'/><line x1='3' y1='6' x2='3.01' y2='6'/><line x1='3' y1='12' x2='3.01' y2='12'/><line x1='3' y1='18' x2='3.01' y2='18'/></svg>");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+/* ==========================================================================
+ * 空态 / 占位
+ * ========================================================================== */
+
+.tabulator .tabulator-placeholder {
+    color: color-mix(in oklab, var(--foreground) 55%, transparent);
+    padding: 80px 16px 60px;
+    text-align: center;
+    align-items: center;               /* 覆盖默认 flex，保持居中 */
+    flex-direction: column;            /* 图标在上，文字在下 */
+    gap: 12px;
+    background:
+        linear-gradient(180deg, transparent, color-mix(in oklab, var(--foreground) 2%, transparent));  /* 极轻底部渐变 */
+}
+/* 占位图标（伪元素） */
+.tabulator .tabulator-placeholder::before {
+    content: '';
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;                /* rounded-2xl 风格 */
+    background-color: color-mix(in oklab, var(--foreground) 6%, var(--background))
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='M21 21l-4.35-4.35'/></svg>")
+        center / 32px no-repeat;
+    margin-bottom: 4px;
+}
+/* 占位文字（Tabulator 默认渲染在 .tabulator-placeholder-contents 里） */
+.tabulator .tabulator-placeholder .tabulator-placeholder-contents {
+    color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0;
+    display: block;
+}
+
+/* ==========================================================================
+ * Loader（表格加载遮罩）
+ * ⚠️ Tabulator 6 的 loading 走 **alert 模块**（.tabulator-alert + .tabulator-alert-msg）
+ *    —— vendored 6.5.3 里**没有** .tabulator-loader（那是 v5 的类名）→ 别照着 v5 写。
+ * ========================================================================== */
+
+.tabulator .tabulator-alert {
+    /* 遮罩淡一点 —— vendor 默认 rgba(0,0,0,.4)，压得整张表发灰。 */
+    background: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg {
+    background: var(--background);
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    font-weight: 500;
+    /* 边框再透明点 —— vendor 默认 4px solid #333（一圈黑框太重）。 */
+    border: 4px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+/* ⚠️ vendor 的 `.tabulator-alert-state-msg` 是 **4 个类**的选择器 → 权重与上面那条相同，
+ *   靠「本文件在 vendor 之后加载」决胜；只写上面那条会被它盖掉。 */
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
+    border-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-error {
+    border-color: color-mix(in oklab, var(--color-red-600, #dc2626) 25%, transparent);
+    color: var(--color-red-600, #dc2626);
+}
+
+/* ==========================================================================
+ * 滚动条（Webkit）
+ * ========================================================================== */
+
+.tabulator .tabulator-tableholder::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.tabulator .tabulator-tableholder::-webkit-scrollbar-track {
+    background: transparent;
+}
+.tabulator .tabulator-tableholder::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--foreground) 25%, var(--background));
+    border-radius: 4px;
+}
+.tabulator .tabulator-tableholder::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 45%, var(--background));
+}
+
+/* ==========================================================================
+ * 顶部 toolbar 刷新图标旋转动画（v2.X）
+ * crud-tabulator.js 给 #admin-tabulator-refresh-icon 加 transform；
+ * transition + spin 走这里定义。
+ * ========================================================================== */
+
+.admin-tabulator-wrapper {
+    /* 让 .tabulator 自己画 border / shadow / rounded-xl，wrapper 不重复 */
+}
+
+#admin-tabulator-refresh-icon {
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+#admin-tabulator-refresh-icon.is-spinning {
+    transform: rotate(360deg);
+}

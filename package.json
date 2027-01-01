@@ -1,0 +1,57 @@
+{
+  "name": "linkadmin",
+  "private": true,
+  "type": "module",
+  "description": "LinkAdmin 前端资源编译工具链（Vite 7 + Tailwind CSS 4.3.3 + Preline 5 + Tabler 3.49）",
+  "keywords": [
+    "linkadmin",
+    "laravel",
+    "admin",
+    "tailwind",
+    "preline",
+    "tabler",
+    "vite"
+  ],
+  "license": "Apache-2.0",
+  "author": "LinkAdmin Maintainers",
+  "homepage": "https://github.com/linkadminnet/linkadmin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linkadminnet/linkadmin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/linkadminnet/linkadmin/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:preline": "cd resources/js/ext/preline && npm run build",
+    "build": "npm run build:preline && vite build && npm run build:addons && npm run check:assets && npm run check:addons",
+    "build:fixed": "VITE_FIXED_ASSET_NAMES=1 vite build",
+    "build:hashed": "VITE_FIXED_ASSET_NAMES=0 vite build",
+    "preview": "vite preview",
+    "build:addons": "node build/addon-css/build.mjs --all",
+    "build:addon": "node build/addon-css/build.mjs",
+    "check:assets": "node build/check-asset-names.mjs",
+    "check:addons": "node build/check-addon-css-coverage.mjs",
+    "check:palette": "python3 build/check-admin-palette.py",
+    "format": "bash build/format-code.sh",
+    "format:check": "bash build/format-code.sh --check"
+  },
+  "devDependencies": {
+    "@floating-ui/dom": "^1.7.4",
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/vite": "^4.3.3",
+    "laravel-vite-plugin": "^2.0.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-blade": "^3.3.3",
+    "tailwindcss": "^4.3.3",
+    "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "vanilla-calendar-pro": "^3.3.2"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-darwin-x64": "^4.64.10"
+  }
+}

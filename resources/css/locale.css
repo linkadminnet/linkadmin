@@ -1,0 +1,38 @@
+/*! locale.css —— 语言切换下拉的**跨端共享**视觉层（admin + web + install 共用一份）
+⚠️ **未分层**（刻意不写 @layer）。 */
+
+.locale-dd {
+    position: relative;
+    display: inline-flex;
+    /* ⚠️ 本仓的 preline 是二开版：浮层定位读容器上的 --placement 变量，dropdown 里的 JSON placement 不生效 → 按钮贴 viewport 右边时面板会往右溢出被裁。 */
+    --strategy: absolute;
+    --adaptive: none;
+}
+
+.locale-dd > .locale-dd-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    z-index: 70;
+    transition: opacity .15s ease, transform .15s ease;
+}
+
+/* 原生 <details> 版式（不引 Preline 的页面用，例：安装向导）
+⚠️ 显隐不能靠工具层的隐藏类 —— 那是工具层，未分层的本文件压不过它。 */
+.locale-dd-details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.locale-dd-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.locale-dd-details > .locale-dd-panel {
+    display: none;
+}
+
+.locale-dd-details[open] > .locale-dd-panel {
+    display: block;
+}

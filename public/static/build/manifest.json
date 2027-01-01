@@ -1,0 +1,67 @@
+{
+  "_common-DP-pTPRt.js": {
+    "file": "assets/common-DP-pTPRt.js",
+    "name": "common"
+  },
+  "resources/css/admin.css": {
+    "file": "entry/admin-CHH2U-oS.css",
+    "src": "resources/css/admin.css",
+    "isEntry": true,
+    "name": "admin",
+    "names": [
+      "admin.css"
+    ]
+  },
+  "resources/css/web.css": {
+    "file": "entry/web-JE8O7dKw.css",
+    "src": "resources/css/web.css",
+    "isEntry": true,
+    "name": "web",
+    "names": [
+      "web.css"
+    ]
+  },
+  "resources/js/admin/app.js": {
+    "file": "entry/admin-app-DlJzWwrH.js",
+    "name": "app",
+    "src": "resources/js/admin/app.js",
+    "isEntry": true,
+    "imports": [
+      "_common-DP-pTPRt.js"
+    ],
+    "assets": [
+      "assets/index-CmaDqBZt.js"
+    ]
+  },
+  "resources/js/admin/shell-entry.js": {
+    "file": "entry/admin-shell-Cvtzqy5P.js",
+    "name": "shell-entry",
+    "src": "resources/js/admin/shell-entry.js",
+    "isEntry": true,
+    "imports": [
+      "resources/js/admin/app.js",
+      "_common-DP-pTPRt.js"
+    ]
+  },
+  "resources/js/ext/preline/dist/index.js": {
+    "file": "assets/index-CmaDqBZt.js",
+    "src": "resources/js/ext/preline/dist/index.js"
+  },
+  "resources/js/ext/preline/dist/web.js": {
+    "file": "assets/web-NfJLGZ4S.js",
+    "src": "resources/js/ext/preline/dist/web.js"
+  },
+  "resources/js/web/app.js": {
+    "file": "entry/web-app-CFURTEx2.js",
+    "name": "app",
+    "src": "resources/js/web/app.js",
+    "isEntry": true,
+    "imports": [
+      "_common-DP-pTPRt.js"
+    ],
+    "assets": [
+      "assets/web-NfJLGZ4S.js"
+    ]
+  },
+  "__buildHash": "5384b31879884f8d"
+}

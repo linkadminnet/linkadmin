@@ -1,0 +1,48 @@
+@theme {
+    /* ⚠️ --font-sans 必须带中文字体栈（与 web.css / web-design-system.css 对齐）："Inter" 只含拉丁字形，中文会一路回退到系统字体；苹方 / 雅黑都是系统字体、不随仓库分发 → 开源发布不涉及字体授权。 */
+    --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    --radius-full: calc(infinity * 1px);
+
+    --primary:           #2563eb;
+    --primary-foreground:#ffffff;
+    --background:        #ffffff;
+    --border:            #e2e8f0;
+    --foreground:        #0f172a;
+
+    /* ⚠️ --color-primary 放在下面的 @theme inline 段（表达式 var(--primary)）—— 这样换主题色板时主色工具类会跟着变；这里只留前景色。 */
+    --color-primary-foreground:#ffffff;
+}
+
+/* linkadmin-admin la-* token 桥接层 —— 映射到 --primary / --background / --border / --foreground，插件用 @reference 引用本文件。 */
+@theme inline {
+    /* 页面底色（body / 全屏遮罩底 / 侧栏外的画布）—— ⚠️ 不桥接成 Tailwind token → 该底色档在亮色模式下静默不生成。 */
+    --color-page:           var(--la-page, oklch(0.97 0.005 260));
+    /* 主色跟随主题色板（<html data-theme="blue|teal|violet|emerald|amber|rose">）—— ⚠️ 必须是 inline 表达式：写死在 @theme（非 inline）→ utility 是常量 #2563eb → 换色板时主色工具类不跟着变。 */
+    --color-primary:        var(--primary, #2563eb);
+    --color-surface:        var(--background);
+    --color-surface-2:      color-mix(in oklab, var(--background) 96%, var(--foreground) 4%);
+    /* 中间档底色(代码块 / 徽章底)—— 不定义 → 该底色档静默不生成 */
+    --color-surface-1:      color-mix(in oklab, var(--background) 98%, var(--foreground) 2%);
+    --color-fg:             var(--foreground);
+    --color-muted:          color-mix(in oklab, var(--foreground) 60%, transparent);
+    --color-faint:          color-mix(in oklab, var(--foreground) 40%, transparent);
+    --color-line:           var(--border);
+    /* 主色的浅色底（chip / 选中态）—— 不定义 → 该浅底档静默不生成 */
+    --color-primary-soft:   color-mix(in oklab, var(--primary) 12%, var(--background));
+    --shadow-card:          0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+    --shadow-card-lg:       0 6px 16px -4px rgb(15 23 42 / 0.14);
+    --radius-card:          6px;        /* 国内口径：面板小圆角 */
+}
+
+/* 圆角标尺：4px = 小控件（输入框 / 按钮 / 页签 / 菜单项 / 图标按钮）· 6px = 容器（卡片 / 面板 / 提示条 / 弹窗 / 下拉 / 磁贴）· 胶囊与圆形 = --radius-full。
+   ⚠️ 改 Tailwind 默认档位（全部收成 6px）→ 插件产物走 var(--radius-lg) 运行时跟着变，不必重编；⚠️ 必须 `static`：Tailwind 默认只输出被用到的 theme 变量，框架没用过的档位 → 变量不输出 → 插件产物那档回落到默认值。 */
+@theme static {
+    --radius-sm:  4px;
+    --radius:     4px;
+    --radius-md:  6px;
+    --radius-lg:  6px;
+    --radius-xl:  6px;
+    --radius-2xl: 6px;
+    --radius-3xl: 6px;
+    --radius-4xl: 6px;
+}

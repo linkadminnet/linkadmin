@@ -1,0 +1,216 @@
+/vendor
+/.phpunit.cache
+/.phpunit.result.cache
+.phpunit.cache
+.phpunit.result.cache
+.phpactor.json
+auth.json
+
+/.venv-icon
+
+/bootstrap/cache/*.php
+!/.gitkeep
+
+/storage/*.key
+.env
+.env.backup
+# ⚠️ 本地 .env 备份 —— 含数据库密码等敏感信息，绝不能进版本库
+.env.bak-*
+.env.*.local
+.env.production
+
+Homestead.json
+Homestead.yaml
+auth.json
+
+# storage/logs/.gitignore 已经处理，这里兜底
+*.log
+
+/storage/app/private/telescope
+/telescope
+
+/horizon
+/horizon.log
+
+/_debugbar
+storage/framework/cache/data/_debugbar
+
+/storage/oauth-private.key
+/storage/oauth-public.key
+
+/storage/app/backups
+/storage/app/private/backups
+/backups
+*.zip.bak
+*.tar.gz.bak
+
+.envoyer
+
+.vapor
+.vapor.json
+
+/tests/Browser/console
+/tests/Browser/screenshots
+/tests/Browser/source
+/tests/Browser/Errors
+/tests/Browser/.phpunit.result.cache
+
+/storage/scout
+
+/.pusher
+/echo.log
+
+.phpstan/
+.phpstan.cache
+.psalm/
+.psalm-cache
+#build/
+
+/.php-cs-fixer.cache
+/.php_cs.cache
+/.php-cs-fixer.dir
+
+/nbproject/private/
+
+/infection.log
+
+/.pest.cache
+
+/.phpstan-pro
+/.psalm-pro
+
+/coverage
+/.nyc_output
+/coverage.xml
+/junit.xml
+/test-results
+
+*.sqlite
+*.sqlite-journal
+*.sql
+*.sql.gz
+*.dump
+*.pid
+*.pid.lock
+/tmp/*
+!/tmp/.gitkeep
+
+# 地区种子数据（**不随包发布** → 用户自备）：只留格式说明 README.md，CSV 不入库
+/database/seeders/data/*.csv
+
+# ⚠️ 真实产物目录是 public/static/build/（那 9 个文件是**有意提交**的）；public/build/ 是搬迁前留下的**陈旧产物**，永远不要提交
+/public/build
+/public/hot
+/public/storage
+/public/mix-manifest.json
+
+# preline 自构建产物（resources/js/ext/preline/dist/）—— 纯构建期产物，不入库
+# ⚠️ 规则必须写在**根 .gitignore**：preline 6.x 升级会整体替换 ext/preline/ 目录，规则跟着子目录走会被替换掉 → dist 又回到版本库
+/resources/js/ext/preline/dist/
+
+# preline 的 .d.ts 中间产物（正常会被 flatten-dts.js 删掉，构建中途失败会残留）
+/resources/js/ext/preline/.dts-tmp/
+
+# 插件 publish 落地（addon:publish 生成）—— 只忽略子目录，README.md 和 .gitkeep 需保留
+#/public/addons/*
+#!/public/addons/.gitkeep
+#!/public/addons/README.md
+
+# addons/ 默认是空目录（只留 .gitignore）—— 插件源码不随本仓发布：
+# 装插件走市场（php artisan addon:bootstrap 取回安装向导），或把插件源码拷进 addons/<插件名>/
+
+# >>> open-merge 排除清单 >>>
+# 开源分支不含以下开发过程产物 —— 原本是指向内部内容仓的软链（外部克隆即断链）
+# 与内部规范文件。删掉后别在本仓重建同名软链。
+docs/
+memory/
+tests/
+tools/
+CLAUDE.md
+.claude/
+# <<< open-merge 排除清单 <<<
+
+/.docker
+docker-compose.override.yml
+docker-compose.local.yml
+docker-compose.*.yml
+!docker-compose.yml
+Dockerfile.local
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+/.idea
+/.idea/*
+!/.idea/.gitkeep
+/.vscode
+/.vscode/*
+!/.vscode/.gitkeep
+# ⚠️ 例外：格式化口径要入库，统一所有贡献者的格式
+!/.vscode/settings.json
+/.fleet
+/.nova
+/.zed
+*.iml
+*.swp
+*.swo
+*.swn
+*~
+/.phpstorm.meta.php
+/.run
+*.iws
+*.ipr
+_nb_
+
+npm-debug.log
+yarn-error.log
+yarn-debug.log
+pnpm-debug.log
+bun.lockb
+.pnpm-store
+
+/.tool-versions
+/.envrc
+/.php-version
+/.nvmrc.local
+/.node-version
+
+*.bak
+*.orig
+*.rej
+*.tmp
+*.save
+*.bk
+*.old
+
+/site
+
+# 以下目录已有内置 .gitignore，不需再列：storage/framework/{cache,sessions,views,testing} · storage/app/public · storage/logs · bootstrap/cache
+
+node_modules
+*.cert
+*.pem
+*.crt
+
+# 支付证书统一放 storage/app/certs/（双兜底：*.pem/*.crt 通配 + storage/ 整目录）
+/storage/app/certs/
+/storage/certs/
+/storage/**/*.pem
+/storage/**/*.crt
+
+/storage/install.lock
+/storage/install-env-backup-*
+# ⚠️ 安装会话快照 —— 含一次性凭证 `done_token`（装完页的「清理向导」凭它）⇒ 绝不入库
+/storage/install-summary.json
+
+# Migration 持久化快照（up() 阶段写入供 down() 回滚；部署环境会重生成）
+/database/migrations/.snapshots/
+
+# ⚠️ 根目录下 `_` 开头的目录 = 本地临时物（一次性排查时整目录复制出来做对照）—— 动辄几百个文件，被 git add -A 卷进去会污染提交历史
+/_*/

@@ -1,0 +1,121 @@
+/*!
+ * web.css — web 端 Tailwind 4 入口（框架层：只含框架自己的东西）。⚠️ 白名单少列一个文件 = 那个文件的类静默不生成（DOM 有 class，CSS 里查无此项）。
+ * ⚠️ 导入顺序是硬约束：web-design-system.css 排在 tailwindcss 之前，theme/web.css 排在之后。
+ */
+
+/* ★ 必须在 tailwindcss 之前 */
+@import "./web-design-system.css";
+
+@import "tailwindcss" source(none);
+
+/* 设计 token（@theme 声明）—— 插件通过 @reference 引用本文件。⚠️ 必须在 tailwindcss 之后 */
+@import "./theme/web.css";
+
+/* preline HSSelect 的跨端视觉层（语义 class la-select-* → 主题 token）—— 与 admin 端同名，所以一份 CSS 两端都成立。 */
+@import "./select.css";
+
+/* 语言切换下拉的跨端共享视觉层（admin / web / install 共用一份）。⚠️ 定位样式只有这一份（.locale-dd）：组件只负责「长什么样」，定位归共享层，四处完全一致。 */
+@import "./locale.css";
+
+/* preline 5 官方推荐 —— checkbox / radio / select 基础样式 */
+@plugin "@tailwindcss/forms";
+
+/* `dark:` 只跟 `.dark` 类（admin 端的「外观 → 暗色」开关）—— web 端没有暗色模式，恒不触发。
+   不加这条的话 Tailwind 4 默认按 prefers-color-scheme 媒体查询触发，「系统暗色 + 页面亮色」时会误触发。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* checkbox / radio —— 聚焦态不要任何环（与 admin 端同一口径，admin.css 有同一段）。⚠️ forms 插件给聚焦态加了「2px 白 offset 环 + 2px 实心蓝环」→ 控件像多了一圈边框。 */
+@layer components {
+    input:where([type=checkbox]):focus,
+    input:where([type=radio]):focus {
+        outline: 2px solid transparent !important;
+        box-shadow: none !important;
+    }
+}
+
+
+/* web 自己的视图（nav / footer / home / news / auth / 等） */
+@source "../../resources/views/web/**/*.blade.php";
+
+/* 跨端共享的 components（locale-switcher / editor / select …）。⚠️ web.css 以前没扫这一层 → web 端在用的编辑器组件里的边框 / 背景 / 文字色类在 web 产物里一个都没有。 */
+@source "../../resources/views/components/**/*.blade.php";
+
+/* preline 5 web 版 UMD 内部 templates 用的 utility class。⚠️ 用 dist/web.js（web 端真正加载的那个：139KB / 4 个组件），不用 dist/index.js（441KB 全量）。 */
+@source "../../resources/js/ext/preline/dist/web.js";
+
+
+/* 框架自己的 JS —— Tailwind 静态扫描不识 .js。⚠️ 这些 shared 模块里的模板字符串 hardcode 了 Tailwind 类，必须显式 @source；且必须用 ** 而不是 * —— * 只匹配一层，文件下沉到子目录后就扫不到了 → 那些 class 静默从产物里消失（零报错）。 */
+@source "../../resources/js/shared/**/*.js";
+@source "../../resources/js/web/**/*.js";
+
+/* web 端业务 mod（public/static/web/mods/）里的 class：mods 是原生 ESM，不进 Vite 构建链，但里面写了动态类名 → 必须显式 @source，否则样式不生效。 */
+@source "../../public/static/web/mods/**/*.js";
+
+/* 稀有类 safelist —— HSDatepicker 弹窗等 admin 专用样式不打包进 web 端，这里显式 inline */
+@source inline("relative inline-block max-w-sm flex items-center justify-between min-h-10 px-3 py-2 bg-white border hover:border-slate-300 rounded-lg cursor-pointer absolute z-50 mt-1 max-h-64 overflow-y-auto shadow-lg p-1 gap-2 rounded-md hover:bg-slate-100 hs-selected:bg-primary/10 hs-selected:text-primary hs-selected:font-medium pt-1.5 pb-1 font-semibold uppercase tracking-wider sticky top-0 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none rounded-md mb-1 text-slate-400 text-center inline-flex m-0.5 bg-primary/10 text-primary");
+
+/* 动态类名兜底（平台动态详情页用）—— news/show.blade.php 通过数组拼接出实心圆点色，显式 inline 更稳。 */
+@source inline("bg-violet-600");
+@source inline("bg-green-600");
+@source inline("bg-slate-400");
+@source inline("bg-brand-600");
+@source inline("accent-brand-600");
+
+/* 微信自动登录弹窗 —— 稀有类 safelist：Tailwind 4 静态扫描可能未收录，显式 inline 保证编译 */
+@source inline("bg-brand-50/60");
+@source inline("text-white/85");
+@source inline("text-emerald-50");
+@source inline("border-emerald-100");
+
+/* 顶栏铃铛红点（nav.blade.php 通知未读徽章）—— 未达扫描阈值的类显式兜底。 */
+@source inline("bg-rose-500");
+@source inline("text-[10px]");
+@source inline("ring-white");
+
+/* 标签归档的激活态（la-tag--active）—— news/index.blade.php 用 */
+@source inline("la-tag--active");
+
+/* 分页 ellipsis 兜底（la-pager 里的 … span 用） */
+@source inline("cursor-default");
+
+/* 扩展包 checkbox 样式兜底。静态稿无 forms 插件 → 在 .js-ext 上覆盖：未选中浅灰边框白底、选中边框透明 + 蓝色填充、聚焦无 outline/ring。 */
+@layer base {
+    input.js-ext {
+        border-color: var(--color-slate-300);   /* 浅灰描边：与 label 同色系，不抢戏 */
+        box-shadow: none;
+        outline: none;
+    }
+    input.js-ext:focus {
+        border-color: var(--color-slate-300);   /* focus 时不变色，避免双边框 */
+        box-shadow: none;
+        outline: none;
+    }
+    input.js-ext:checked,
+    input.js-ext:checked:focus {
+        border-color: transparent;              /* 选中：与填充色融为一体 */
+        box-shadow: none;
+        outline: none;
+    }
+}
+
+/* 复选框校验失败 —— Parsley 的 errorClass（form.js 里配的是红边 + 细环，没有 parsley-error 类）加在复选框的**父元素**（包住它的 label）上 → 红框会圈住整行文字；改成只描红复选框本身。
+   （刻意不分层：Tailwind 的细环 / 红边在 utilities 层，分层规则压不过。） */
+.border-rose-500:has(> input[type="checkbox"]) {
+    box-shadow: none;
+}
+.border-rose-500:has(> input[type="checkbox"]) > input[type="checkbox"] {
+    border-color: #f43f5e;
+    box-shadow: 0 0 0 3px rgb(244 63 94 / 0.15);
+}
+
+/* LinkAdmin 设计系统 la-* 类（来自 ui-design-draft/tailwind.project.css） */
+
+/* 原生 <dialog> 居中兜底 —— dialog { margin: auto } 被覆盖 → 弹窗会贴到视口左上角。 */
+@layer base {
+    dialog[open].m-auto,
+    dialog:modal {
+        margin: auto;
+    }
+}
+
+

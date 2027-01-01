@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSOverlay iframe modal demo — preline v2.12 extension</title>
+  <!-- Tailwind v4 Play CDN（demo 演示用，生产项目应走本地构建） -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- preline 5 UMD（来自 ext/preline/dist/）—— 直接 script 加载 -->
+  <script src="../../dist/index.js" defer></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased p-8">
+
+  <div class="max-w-4xl mx-auto">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold mb-2">🪟 HSOverlay iframe modal demo</h1>
+      <p class="text-slate-600">
+        preline 5 overlay v2.12 扩展：支持 <code class="px-1 bg-slate-100 rounded text-sm">url</code>、
+        <code class="px-1 bg-slate-100 rounded text-sm">size</code>、<code class="px-1 bg-slate-100 rounded text-sm">width</code>、
+        <code class="px-1 bg-slate-100 rounded text-sm">height</code>、<code class="px-1 bg-slate-100 rounded text-sm">autoHeight</code>。
+        保持 preline 声明式风格：HTML 标签 + CSS 修饰符配置,无需写 JS。
+      </p>
+      <p class="text-xs text-slate-500 mt-2">
+        参考实现：<code>resources/js/lib/modal.js</code>（命令式 API）→ overlay v2.12 扩展（声明式 API）
+      </p>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- §1 预设 size（Tailwind 风格的 sm/md/lg/xl/2xl/full） -->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">1️⃣ 预设 size</h2>
+      <p class="text-xs text-slate-500 mb-4">使用 <code>[--size:lg]</code> 等修饰符,对应 Tailwind 的 sm/md/lg/xl/2xl/full 容器宽度。</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" data-hs-overlay="#modal-sm"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">sm (24rem)</button>
+        <button type="button" data-hs-overlay="#modal-md"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">md (32rem)</button>
+        <button type="button" data-hs-overlay="#modal-lg"
+          class="px-3 py-2 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded-lg">lg (48rem) ⭐</button>
+        <button type="button" data-hs-overlay="#modal-xl"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">xl (64rem)</button>
+        <button type="button" data-hs-overlay="#modal-2xl"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">2xl (72rem)</button>
+        <button type="button" data-hs-overlay="#modal-full"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">full (100%)</button>
+      </div>
+
+      <!-- modal-sm -->
+      <div id="modal-sm" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-sm-label"
+           style="--iframe-url: assets/target.html; --size: sm; --modal-title: 小尺寸 sm (24rem);">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-md -->
+      <div id="modal-md" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-md-label"
+           style="--iframe-url: assets/target.html; --size: md; --modal-title: 中尺寸 md (32rem);">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-lg -->
+      <div id="modal-lg" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-lg-label"
+           style="--iframe-url: assets/target.html; --size: lg; --modal-title: 默认 lg (48rem); --height: 70%;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-xl -->
+      <div id="modal-xl" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-xl-label"
+           style="--iframe-url: assets/target.html; --size: xl; --modal-title: 大尺寸 xl (64rem);">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-2xl -->
+      <div id="modal-2xl" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-2xl-label"
+           style="--iframe-url: assets/target.html; --size: 2xl; --modal-title: 超大 2xl (72rem);">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-full -->
+      <div id="modal-full" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-full-label"
+           style="--iframe-url: assets/target.html; --size: full; --modal-title: 全屏 full (100%); --height: 90%;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- §2 精确 width / height（像素 / 百分比）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">2️⃣ 精确 width / height</h2>
+      <p class="text-xs text-slate-500 mb-4">使用 <code>[--width:800px]</code> / <code>[--height:600px]</code> / <code>[--height:80%]</code> 设置像素或百分比（百分比转 vh）。</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" data-hs-overlay="#modal-px"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">800 × 600 px</button>
+        <button type="button" data-hs-overlay="#modal-pct"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">60% × 70%</button>
+        <button type="button" data-hs-overlay="#modal-mixed"
+          class="px-3 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg">900px × auto</button>
+      </div>
+
+      <!-- modal-px -->
+      <div id="modal-px" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-px-label"
+           style="--iframe-url: assets/target.html; --width: 800px; --height: 600px; --modal-title: 800 × 600 px（精确像素）;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-pct -->
+      <div id="modal-pct" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-pct-label"
+           style="--iframe-url: assets/target.html; --width: 60%; --height: 70%; --modal-title: 60% × 70%（百分比）;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <!-- modal-mixed -->
+      <div id="modal-mixed" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-mixed-label"
+           style="--iframe-url: assets/target.html; --width: 900px; --height: auto; --modal-title: 900px × auto（iframe 高度跟随内容）;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- §3 autoHeight（iframe 高度自动适配内容）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">3️⃣ autoHeight（iframe 高度自适应）</h2>
+      <p class="text-xs text-slate-500 mb-4">
+        使用 <code>[--auto-height:true]</code> 启用。弹窗打开后,iframe 高度会自动跟随内部 DOM 变化（按钮 + 表单 + 折叠面板演示）。
+        最小高度 <code>[--auto-height-min:300]</code>。
+      </p>
+
+      <button type="button" data-hs-overlay="#modal-auto"
+        class="px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg">
+        🚀 打开 autoHeight demo
+      </button>
+
+      <div id="modal-auto" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-auto-label"
+           style="--iframe-url: assets/target.html; --size: lg; --modal-title: autoHeight demo; --auto-height: true; --auto-height-min: 300;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+        ⚠️ <strong>同源要求</strong>:autoHeight 依赖 <code>iframe.contentDocument.body</code> 访问。
+        跨源 iframe 会抛 SecurityError,插件静默回退到默认高度（行为与 modal.js 一致）。
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- §4 高级：data-hs-overlay-options JSON 配置 + 自定义 header/body -->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">4️⃣ JSON 配置 + 自定义 header/body 插槽</h2>
+      <p class="text-xs text-slate-500 mb-4">
+        通过 <code>data-hs-overlay-options</code> JSON 配置；用 <code>[data-hs-iframe-header]</code> /
+        <code>[data-hs-iframe-body]</code> 自定义布局(插件不会覆盖)。
+      </p>
+
+      <button type="button" data-hs-overlay="#modal-custom"
+        class="px-4 py-2 bg-purple-600 text-white hover:bg-purple-700 rounded-lg">
+        🎨 自定义布局
+      </button>
+
+      <div id="modal-custom" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-custom-label"
+           data-hs-overlay-options='{"iframeUrl":"assets/target.html","size":"xl","modalTitle":"被 JSON 覆盖的标题","height":"60%"}'>
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto bg-white rounded-xl shadow-lg flex flex-col max-h-[calc(100vh-4rem)]">
+
+          <!-- 自定义 header（插件检测到就不会注入默认 header）-->
+          <div data-hs-iframe-header class="flex justify-between items-center px-4 py-3 border-b border-purple-200 bg-purple-50 rounded-t-xl">
+            <h3 class="font-bold text-purple-900">🎨 自定义 Header</h3>
+            <button type="button" data-hs-overlay="#modal-custom" class="size-8 inline-flex justify-center items-center rounded-full text-purple-700 hover:bg-purple-100" aria-label="Close">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- 自定义 body（插件检测到就不会注入默认 body）-->
+          <div data-hs-iframe-body class="flex-1 overflow-auto bg-slate-50">
+            <!-- iframe 会注入到这里 -->
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- §5 onClose 事件监听（替代 modal.js 的 onClose 回调）-->
+    <!-- ============================================================ -->
+    <section class="bg-white p-6 rounded-xl shadow-sm shadow-slate-200/50 border border-slate-200 mb-6">
+      <h2 class="text-lg font-semibold mb-1">5️⃣ onClose 事件</h2>
+      <p class="text-xs text-slate-500 mb-4">使用 preline 原生 <code>HSOverlay.on(target, 'close', cb)</code> 注册关闭回调。</p>
+
+      <button type="button" data-hs-overlay="#modal-event"
+        class="px-4 py-2 bg-amber-600 text-white hover:bg-amber-700 rounded-lg">
+        🔔 打开 + 监听 close
+      </button>
+
+      <div id="modal-event" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto"
+           role="dialog" tabindex="-1" aria-labelledby="modal-event-label"
+           style="--iframe-url: assets/target.html; --size: md; --modal-title: 事件 demo;">
+        <div class="hs-overlay-open:opacity-100 hs-overlay-open:duration-500 opacity-0 transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto pointer-events-auto">
+        </div>
+      </div>
+
+      <div id="js-event-log" class="mt-4 p-3 bg-slate-900 text-emerald-400 text-xs font-mono rounded-lg max-h-32 overflow-auto"></div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 mt-12 pb-8">
+      <p>详见 <code>resources/js/ext/preline/src/plugins/overlay/</code> 源码</p>
+      <p class="mt-1">运行: <code class="px-2 py-1 bg-slate-100 rounded">npx serve examples/</code></p>
+    </footer>
+  </div>
+
+  <script>
+    // §5: 注册 close 事件回调（替代 modal.js 的 options.onClose）
+    const log = document.getElementById('js-event-log');
+    const appendLog = (msg) => {
+      const line = document.createElement('div');
+      line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 等待 preline 加载完成
+      setTimeout(() => {
+        const instance = HSOverlay.getInstance('#modal-event', true);
+        if (instance) {
+          instance.element.on('close', () => {
+            appendLog('🎉 modal-event closed');
+          });
+          appendLog('✅ 已注册 #modal-event 的 close 监听');
+        }
+      }, 200);
+    });
+  </script>
+</body>
+</html>

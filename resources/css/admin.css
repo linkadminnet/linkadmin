@@ -1,0 +1,1249 @@
+/*!
+ * admin.css — admin 端 Tailwind 4 入口（**框架层**：只含框架自己的东西）
+ * ⚠️ 白名单少列一个文件 = 那个文件的类**静默不生成**（DOM 有 class，CSS 里查无此项）。
+ */
+
+@import "tailwindcss" source(none);
+
+/* 设计 token（@theme 声明）—— 插件通过 @reference 引用本文件。
+⚠️ 必须排在 "tailwindcss" 之后：Tailwind v4 的 @theme 是「后定义覆盖先定义」，排前面会被默认主题吃掉（--font-sans 的中文字体栈会丢）。 */
+@import "./theme/admin.css";
+
+/* preline HSSelect 的跨端视觉层（语义 class la-select-* → 主题 token）。
+⚠️ 必须排在 tailwindcss 之后：它是未分层普通 CSS，优先级高于 @layer utilities，toggle 的圆角/边框不会被工具类盖掉。 */
+@import "./select.css";
+
+/* 语言切换下拉的跨端共享视觉层（admin / web / install 共用一份）。
+⚠️ 定位样式只有这一份（.locale-dd）：组件只负责「长什么样」，定位归共享层，四处完全一致。 */
+@import "./locale.css";
+
+/* preline 5 官方推荐 —— checkbox / radio / select 基础样式 */
+@plugin "@tailwindcss/forms";
+
+
+
+/* 多主题覆盖（<html data-theme="…">） */
+@layer theme {
+    /* 6 套 OKLCH 色板；暗色只换中性色 + 把主色提亮（见下面 :root.dark / :root.dark[data-theme]）。 */
+    :root[data-theme="blue"] {
+        --primary:           oklch(0.55 0.21 260);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 260);
+        --foreground:        oklch(0.21 0.03 260);
+        --la-primary:       oklch(0.55 0.21 260);
+        --la-page:          oklch(0.97 0.005 260);
+    }
+    :root[data-theme="teal"] {
+        --primary:           oklch(0.62 0.13 182);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 182);
+        --foreground:        oklch(0.21 0.03 182);
+        --la-primary:       oklch(0.62 0.13 182);
+        --la-page:          oklch(0.97 0.005 182);
+    }
+    :root[data-theme="violet"] {
+        --primary:           oklch(0.55 0.24 293);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 293);
+        --foreground:        oklch(0.21 0.03 293);
+        --la-primary:       oklch(0.55 0.24 293);
+        --la-page:          oklch(0.97 0.005 293);
+    }
+    :root[data-theme="emerald"] {
+        --primary:           oklch(0.60 0.15 163);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 163);
+        --foreground:        oklch(0.21 0.03 163);
+        --la-primary:       oklch(0.60 0.15 163);
+        --la-page:          oklch(0.97 0.005 163);
+    }
+    :root[data-theme="amber"] {
+        --primary:           oklch(0.68 0.16 68);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 85);
+        --foreground:        oklch(0.21 0.03 68);
+        --la-primary:       oklch(0.68 0.16 68);
+        --la-page:          oklch(0.97 0.005 85);
+    }
+    :root[data-theme="rose"] {
+        --primary:           oklch(0.60 0.21 15);
+        --primary-foreground:#ffffff;
+        --background:        #ffffff;
+        --border:            oklch(0.92 0.01 15);
+        --foreground:        oklch(0.21 0.03 15);
+        --la-primary:       oklch(0.60 0.21 15);
+        --la-page:          oklch(0.97 0.005 15);
+    }
+
+    /* ⚠️ 选择器必须是 `:root.dark`（0,2,0）而非 `html.dark`（0,1,1）：`:root[data-theme="…"]` 色板同为 0,2,0 会压过它。
+       ⚠️ 这里**不写 --primary** —— 暗色主色按色板各给一条（同色相、提亮），否则选什么色板都会被固定成蓝。 */
+    :root.dark {
+        --primary-foreground:#ffffff;
+        --background:        oklch(0.18 0.02 260);
+        --border:            oklch(0.32 0.02 260);
+        --foreground:        oklch(0.92 0.01 260);
+    }
+    :root.dark[data-theme="blue"]    { --primary: oklch(0.65 0.18 260); --la-primary: oklch(0.65 0.18 260); }
+    :root.dark[data-theme="teal"]    { --primary: oklch(0.70 0.12 182); --la-primary: oklch(0.70 0.12 182); }
+    :root.dark[data-theme="violet"]  { --primary: oklch(0.66 0.20 293); --la-primary: oklch(0.66 0.20 293); }
+    :root.dark[data-theme="emerald"] { --primary: oklch(0.70 0.14 163); --la-primary: oklch(0.70 0.14 163); }
+    :root.dark[data-theme="amber"]   { --primary: oklch(0.76 0.14 68);  --la-primary: oklch(0.76 0.14 68); }
+    :root.dark[data-theme="rose"]    { --primary: oklch(0.68 0.18 15);  --la-primary: oklch(0.68 0.18 15); }
+
+    /* 侧栏配色（运行时变量）：深色（默认）/ 浅色（外观面板切换 → <html data-sidebar-style="light">）。
+       菜单项 / 品牌区 / 子菜单竖线全部读这组变量，不再写死白字。 */
+    :root {
+        --la-sidebar-bg:         oklch(0.21 0.03 262);
+        --la-sidebar-fg:         oklch(0.75 0.015 262);
+        --la-sidebar-strong:     #ffffff;
+        --la-sidebar-muted:      rgb(255 255 255 / 0.4);
+        --la-sidebar-border:     rgb(255 255 255 / 0.1);
+        --la-sidebar-hover-bg:   rgb(255 255 255 / 0.1);
+        --la-sidebar-hover-fg:   #ffffff;
+        --la-sidebar-active-bg:  rgb(255 255 255 / 0.1);
+        --la-sidebar-active-fg:  #ffffff;
+    }
+    :root[data-sidebar-style="light"] {
+        --la-sidebar-bg:         var(--background);
+        --la-sidebar-fg:         color-mix(in oklab, var(--foreground) 70%, transparent);
+        --la-sidebar-strong:     var(--foreground);
+        --la-sidebar-muted:      color-mix(in oklab, var(--foreground) 40%, transparent);
+        --la-sidebar-border:     var(--border);
+        --la-sidebar-hover-bg:   color-mix(in oklab, var(--foreground) 5%, transparent);
+        --la-sidebar-hover-fg:   var(--foreground);
+        --la-sidebar-active-bg:  color-mix(in oklab, var(--primary) 12%, var(--background));
+        --la-sidebar-active-fg:  var(--primary);
+    }
+}
+
+
+/* admin 自己的视图（侧栏、菜单、表单页、crud builder 等） */
+@source "../../resources/views/admin/**/*.blade.php";
+
+/* 跨端共享的 components（datepicker / select / 等 admin 必用） */
+@source "../../resources/views/components/**/*.blade.php";
+
+/* preline 5 内部 templates 用的 utility class（来源：resources/js/ext/preline/ 的自构建产物）*/
+@source "../../resources/js/ext/preline/dist/index.js";
+
+
+/* 框架自己的 JS —— Tailwind 静态扫描不识 .js。⚠️ 这些 shared / admin 模块的模板字符串里 hardcode 了 Tailwind 类，必须显式 @source。
+   ⚠️ 必须用 `**` 而不是 `*` —— `*` 只匹配**一层**，文件下沉到子目录后（shared/core/ · admin/crud/ …）就扫不到了 → 那些 class 静默从产物里消失（零报错）。 */
+@source "../../resources/js/shared/**/*.js";
+@source "../../resources/js/admin/**/*.js";
+
+/* 框架自己的后台 mod JS（public/static/admin/mods/）—— 表格列 formatter / 行内按钮里
+   hardcode 的 class 必须扫到，否则「类没生成 → 样式静默失效」。 */
+@source "../../public/static/admin/mods/**/*.js";
+
+
+/* preline HSSelect 的 safelist —— toggle / dropdown / option 的 utility class
+   静态扫不到，只能在这里显式声明 */
+@source inline("grid-cols-5 inset-s-2 inset-e-2 sm:flex dark:text-neutral-200 dark:bg-neutral-900 bg-blue-600 bg-amber-500 bg-slate-900 text-primary focus:ring-primary relative inline-block max-w-sm flex items-center justify-between min-h-10 px-3 py-2 bg-white border hover:border-slate-300 rounded-lg cursor-pointer absolute z-50 mt-1 max-h-64 overflow-y-auto shadow-lg p-1 gap-2 rounded-md hover:bg-slate-100 hs-selected:bg-primary/10 hs-selected:text-primary hs-selected:font-medium pt-1.5 pb-1 font-semibold uppercase tracking-wider sticky top-0 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none rounded-md mb-1 text-slate-400 text-center inline-flex m-0.5 bg-primary/10 text-primary");
+
+/* OperationLog chip / badge safelist —— OperationLogController::buildTable() 的
+   formatUsing() 回调里拼的 HTML 字符串不在 blade 中，Tailwind 静态扫不到，必须显式声明。 */
+@source inline("{OperationLog-chips} inline-flex items-center items-baseline justify-center gap-1 gap-2 px-1 px-2 py-1 rounded rounded-md rounded-full border border-dashed border-2 font-mono font-medium font-semibold text-xs text-sm size-3 size-4 size-7 leading-tight transition truncate min-w-0 max-w-full shrink-0 block align-middle bg-gradient-to-br from-blue-500 to-indigo-600 bg-blue-50 bg-blue-50\/40 text-blue-300 text-blue-700 text-blue-800 border-blue-200 bg-emerald-50 bg-emerald-50\/40 text-emerald-300 text-emerald-700 border-emerald-200 bg-amber-50 text-amber-700 border-amber-200 bg-rose-50 text-rose-300 text-rose-700 text-rose-800 border-rose-200 border-rose-300 border-rose-400 bg-sky-50 text-sky-700 border-sky-200 bg-slate-50 bg-slate-100 bg-slate-200 bg-slate-900 text-slate-100 text-slate-300 text-slate-400 text-slate-500 text-slate-600 text-slate-700 text-slate-800 text-slate-900 border-slate-50 border-slate-100 border-slate-200 border-slate-300 border-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:border-rose-400 hover:bg-rose-50 hover:text-rose-800 hover:border-slate-400");
+
+/* 插件「无图标时」的替代头像配色（插件管理页插件列的方块）。
+⚠️ 与 app/Common/Services/AddonIconPalette::GRADIENTS 逐字一致（框架侧唯一权威）。 */
+@source inline("{addon-icon-gradient} bg-gradient-to-br from-blue-500 to-indigo-600 bg-gradient-to-br from-emerald-500 to-teal-600 bg-gradient-to-br from-violet-500 to-purple-600 bg-gradient-to-br from-amber-500 to-orange-600 bg-gradient-to-br from-rose-500 to-pink-600 bg-gradient-to-br from-cyan-500 to-sky-600");
+
+/* status badge 100 阶（x-status-badge 调用方注入 color prop → 动态 class）—— 少这一组 badge 的运行时颜色就失效；覆盖 6 色。 */
+@source inline("{status-badge-100} bg-amber-100 text-amber-700 bg-emerald-100 text-emerald-700 bg-rose-100 text-rose-700 bg-blue-100 text-blue-700 bg-purple-100 text-purple-700 bg-slate-100 text-slate-700");
+
+/* HSDatepicker 日历浮层主题（vanilla-calendar-pro v3）。
+⚠️ 整块必须写在 @layer 之外：vendor 的 min.css 是未分层样式表，未分层声明的优先级高于任何 @layer（与特异性无关）。 */
+
+/* ── 1. 浮层外壳（背景 / 边框 / 阴影 / 层级） ── */
+[data-vc=calendar] {
+    background-color: var(--background);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+                0 4px 6px -4px rgb(0 0 0 / 0.1);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    /* ⚠️ z-index 必须显式给：input 模式下日历浮层被挂到 body 上（position:absolute，z-index 默认 auto）→ 在根层叠上下文里会被盖住。 */
+    z-index: 100;
+
+    /* ── 2. 主题变量：把 vendor 的 --vc-* 接到框架 token ──
+    变量名与 vendor CSS 里用的完全一致，vendor 升级新增变量时在这里补一行。 */
+    --vc-bg: var(--background);
+    --vc-color: var(--foreground);
+    --vc-collapse-color: var(--foreground);
+
+    /* 标题栏（月份 / 年份按钮） */
+    --vc-title-color: var(--foreground);
+    --vc-title-color-hover: var(--foreground);
+    --vc-title-color-disabled: color-mix(in oklab, var(--foreground) 35%, transparent);
+    --vc-header-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+
+    /* 星期表头 */
+    --vc-week-day-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    --vc-week-day-color-hover: var(--foreground);
+    --vc-week-day-off-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+    --vc-week-day-off-color-hover: var(--foreground);
+    --vc-week-number-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    --vc-week-number-color-hover: var(--foreground);
+    --vc-week-numbers-title-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+
+    /* 日期格子 */
+    --vc-date-bg: transparent;
+    --vc-date-color: var(--foreground);
+    --vc-date-color-hover: var(--foreground);
+    --vc-date-bg-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-hover-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-hover-edge-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
+    /* 非本月 / 上月下月的日期 */
+    --vc-date-outside-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+    /* 不能选的日期 —— 原来用 var(--border) 画字色 → 几乎看不见（看着像「没禁用」） */
+    --vc-date-disabled-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+    --vc-date-popup-bg: var(--background);
+    --vc-date-popup-color: var(--foreground);
+
+    /* 今天 */
+    --vc-date-today-bg: color-mix(in oklab, var(--primary) 12%, var(--background));
+    --vc-date-today-color: var(--primary);
+    --vc-date-today-outside-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+
+    /* 选中的那一天（单选 / 区间两端） */
+    --vc-date-selected-bg: var(--primary);
+    --vc-date-selected-color: var(--primary-foreground, #fff);
+    --vc-date-selected-outside-bg: color-mix(in oklab, var(--foreground) 12%, transparent);
+    --vc-date-selected-outside-color: var(--foreground);
+
+    /* 区间中间那一段（拖拽多选的「已选区间」底色） */
+    --vc-date-range-middle-bg: color-mix(in oklab, var(--primary) 14%, var(--background));
+    --vc-date-range-middle-color: var(--foreground);
+    --vc-date-range-middle-outside-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-range-middle-outside-color: color-mix(in oklab, var(--foreground) 55%, transparent);
+    --vc-date-range-middle-weekend-bg: color-mix(in oklab, var(--primary) 14%, var(--background));
+    --vc-date-range-middle-weekend-color: var(--foreground);
+
+    /* 区间气泡（拖拽时跟随鼠标的那条提示） */
+    --vc-date-range-tooltip-bg: var(--primary);
+    --vc-date-range-tooltip-color: var(--primary-foreground, #fff);
+
+    /* 周末（vendor 默认给周末选中态上玫红，这里统一成主色） */
+    --vc-date-weekend-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    --vc-date-weekend-outside-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+    --vc-date-weekend-disabled-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    --vc-date-weekend-disabled-outside-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --vc-date-weekend-bg-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-weekend-hover-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-weekend-hover-edge-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --vc-date-weekend-outside-bg: transparent;
+    --vc-date-weekend-outside-bg-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-weekend-outside-color-hover: color-mix(in oklab, var(--foreground) 50%, transparent);
+    --vc-date-weekend-outside-hover-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-date-weekend-selected-bg: var(--primary);
+    --vc-date-weekend-selected-color: var(--primary-foreground, #fff);
+    --vc-date-weekend-selected-outside-bg: color-mix(in oklab, var(--foreground) 12%, transparent);
+    --vc-date-weekend-selected-outside-color: var(--foreground);
+    --vc-date-weekend-today-color: var(--primary);
+    --vc-date-weekend-today-disabled-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    --vc-date-weekend-today-outside-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+
+    /* 选月 / 选年面板 */
+    --vc-months-years-bg: transparent;
+    --vc-months-years-color: var(--foreground);
+    --vc-months-years-bg-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
+    --vc-months-years-bg-selected: var(--primary);
+    --vc-months-years-color-selected: var(--primary-foreground, #fff);
+    --vc-months-years-color-disabled: color-mix(in oklab, var(--foreground) 35%, transparent);
+
+    /* 时间选择（datetime 场景） */
+    --vc-time-border-color: var(--border);
+    --vc-time-input-bg: var(--background);
+    --vc-time-input-bg-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --vc-time-input-color: var(--foreground);
+    --vc-time-keeping-color: var(--foreground);
+    --vc-time-keeping-color-hover: var(--primary);
+    --vc-time-range-bg: transparent;
+    --vc-time-range-thumb-bg: var(--primary);
+    --vc-time-range-thumb-border: var(--primary);
+    --vc-time-range-thumb-border-hover: var(--primary);
+    --vc-time-range-track-color: var(--border);
+    --vc-time-separator-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+
+    --vc-focus-outline-color: var(--primary);
+}
+
+/* ── 3. 兜底：vendor 配色规则缺席时（data-vc-theme 不是 light/dark）也画得出状态 ──
+⚠️ 选择器按 v3 真实 DOM 写：状态属性挂在 `[data-vc-date]` 包装层上、按钮是 `[data-vc-date-btn]`；写成后者加状态属性永远匹配不到（零报错）。 */
+[data-vc=calendar] [data-vc-date][data-vc-date-disabled] [data-vc-date-btn] {
+    color: color-mix(in oklab, var(--foreground) 28%, transparent);
+    cursor: default;
+}
+[data-vc=calendar] [data-vc-date][data-vc-date-today] [data-vc-date-btn] {
+    font-weight: 700;
+}
+[data-vc=calendar] [data-vc-date][data-vc-date-selected='first'] [data-vc-date-btn],
+[data-vc=calendar] [data-vc-date][data-vc-date-selected='last'] [data-vc-date-btn],
+[data-vc=calendar] [data-vc-date][data-vc-date-selected='first-and-last'] [data-vc-date-btn] {
+    background-color: var(--primary);
+    color: var(--primary-foreground, #fff);
+    font-weight: 600;
+}
+[data-vc=calendar] [data-vc-date][data-vc-date-selected='middle'] [data-vc-date-btn] {
+    background-color: color-mix(in oklab, var(--primary) 14%, var(--background));
+    color: var(--foreground);
+}
+
+/* 标题（月份 / 年份）按钮 */
+[data-vc=calendar] [data-vc=month],
+[data-vc=calendar] [data-vc=year] {
+    color: var(--foreground);
+    font-weight: 600;
+}
+/* 星期表头 */
+[data-vc=calendar] [data-vc-week-day] {
+    color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    font-weight: 600;
+}
+/* 左右翻页箭头 */
+[data-vc=calendar] [data-vc-arrow] {
+    color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    cursor: pointer;
+}
+[data-vc=calendar] [data-vc-arrow]:hover {
+    color: var(--foreground);
+}
+
+/* ⚠️ 日历浮层的「选月 / 选年」面板 —— 必须写在 @layer 之外：vendor 的 min.css 是未分层样式表，未分层的普通声明优先级高于任何 @layer。 */
+[data-vc=calendar] [data-vc=months]:not(:has(> [data-vc-months='row'])) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.25rem;
+}
+[data-vc=calendar] [data-vc=years]:not(:has(> [data-vc-years='row'])) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 0.25rem;
+}
+
+/* 月份 / 年份按钮的配色 —— 兜底；正常路径由上面那组 --vc-months-years-* 变量接管（vendor 的配色规则直接读它们）。 */
+[data-vc=calendar] [data-vc-months-month],
+[data-vc=calendar] [data-vc-years-year] {
+    color: var(--foreground);
+}
+[data-vc=calendar] [data-vc-months-month]:not(:disabled):hover,
+[data-vc=calendar] [data-vc-years-year]:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+[data-vc=calendar] [data-vc-months-month][data-vc-months-month-selected],
+[data-vc=calendar] [data-vc-years-year][data-vc-years-year-selected] {
+    background-color: var(--primary);
+    color: var(--primary-foreground, #fff);
+}
+[data-vc=calendar] [data-vc-months-month]:disabled,
+[data-vc=calendar] [data-vc-years-year]:disabled {
+    color: color-mix(in oklab, var(--foreground) 35%, transparent);
+    opacity: 0.6;
+}
+
+/* 日历浮层头部 —— preline 模板带 dark: 变体（媒体查询），与框架自己的 .dark 类不同步
+→ 「系统是暗色、站点是亮色」时打开「选年」视图，这条头部会变成一条黑带（文字几乎看不见）。 */
+[data-vc=calendar] [data-vc=header] {
+    background-color: var(--background);
+}
+[data-vc=calendar] [data-vc-header=content] span {
+    color: color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+
+
+/* linkadmin-admin modal.js 用的 class —— 模板字符串 hardcode + 动态拼接，Tailwind 静态扫描不识，必须 safelist 列出。 */
+@source inline("{la-modal} hs-overlay hs-overlay-backdrop opened fixed inset-0 z-\[60\] flex items-center justify-center p-4 overflow-y-auto flex-col overflow-hidden rounded-xl shadow-card-lg bg-surface bg-surface-2 bg-surface\/80 bg-line flex select-none items-center justify-between border-b border-line px-5 py-3.5 text-sm font-bold text-fg flex items-center gap-0.5 rounded-md p-1.5 text-muted transition hover\:bg-surface-2 hover\:text-fg h-4 w-4 stroke-width-1.5 relative flex-1 absolute inset-0 z-10 flex flex-col items-center gap-2.5 transition-opacity duration-150 h-7 w-7 animate-spin rounded-full border-2 border-line border-t-primary text-xs text-faint break-words leading-relaxed text-muted h-10 w-10 rounded-full bg-red-50 text-red-500 dark\:bg-red-500\/10 mt-1 px-5 py-3 border-t border-line flex justify-end gap-2 flex justify-center gap-2 fixed bottom-3 left-3 flex-col items-start gap-1.5 inline-flex overflow-hidden rounded-lg shadow-card-lg max-w-48 gap-1.5 px-3 py-1.5 hover\:text-primary h-3.5 w-3.5 shrink-0 p-1.5 text-faint hover\:text-red-500 h-3 w-3 right-0 top-0 h-full left-0 top-0 h-full top-0 inset-x-0 bottom-0 inset-x-0 max-w-md max-h-md border-r border-l border-b opacity-0 hidden min-h-32");
+
+/* 弹窗主题状态变体：open 状态 */
+@custom-variant hs-overlay-open (&:where(.hs-overlay.opened, .hs-overlay.opened *));
+@custom-variant hs-dark-mode-active (&:where(.dark, .dark *));
+/* `dark:` 跟随后台「外观 → 暗色」开关（html.dark），不是系统偏好 —— Tailwind 4 默认是 prefers-color-scheme 媒体查询，
+   不改的话「后台亮色 + 系统暗色」时弹窗 / 表格里的 dark:* 类会误触发。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* preline 下拉的组件样式
+⚠️ preline 5 的组件 CSS 没有单独分发 → z-index 必须自带，否则下拉菜单会被顶栏/弹窗盖住。 */
+@layer components {
+    .hs-dropdown-menu {
+        z-index: 70 !important;
+    }
+    /* 语言切换下拉（后台端）—— 定位样式已移到**跨端共享**的 resources/css/locale.css
+       （`.locale-dd`），admin / web / install 四处共用一份 → 不会再各改各的漂移。 */
+}
+/* preline 5 页签变体：激活的 data-hs-tab 按钮（或其后代）—— 官方 variants.css 同款。
+   ⚠️ 不定义它 → 视图里写 hs-tab-active:* 会被 Tailwind 当未知类丢掉（静默失效）。 */
+@custom-variant hs-tab-active {
+    &[data-hs-tab].active {
+        @slot;
+    }
+    [data-hs-tab].active & {
+        @slot;
+    }
+}
+
+
+/* 后台侧栏折叠态（图标窄条）—— ⚠️ 必须 @layer utilities：components 层永远输给 utilities 层（层序优先于特异性）→ 放 components 会失效
+⚠️ 整块限 lg —— 宽度规则见 shell.blade.php 侧栏元素的折叠态变体（也只 lg）；折叠态样式不限 lg 的话，窄屏抽屉（恒 240px）会被抹掉菜单文字，只剩图标。 */
+@layer utilities {
+  @media (min-width: 64rem) {
+    /* 折叠态：菜单文字 / 箭头 / 子菜单全部收起 */
+    #la-sidebar[data-sidebar-collapsed="1"] [data-menu-label],
+    #la-sidebar[data-sidebar-collapsed="1"] [data-menu-chevron],
+    #la-sidebar[data-sidebar-collapsed="1"] [data-menu-panel] {
+        display: none !important;
+    }
+
+    /* 折叠态：菜单条目只剩图标。⚠️ 不能改成 justify-content:center —— 侧栏宽度是 200ms 过渡的，状态一翻图标就跳到「还是宽的」侧栏正中、再随宽度收窄滑回来 =「闪一下」；
+   沿用展开态的内边距 → 图标全程不动，56px 窄栏里也正好居中。 */
+    #la-sidebar[data-sidebar-collapsed="1"] nav a,
+    #la-sidebar[data-sidebar-collapsed="1"] nav button[data-menu-toggle] {
+        gap: 0;
+    }
+
+    /* 折叠态品牌区：显示 Logo 图标（展开态由 hidden 类隐藏）—— 钉在 12px（56px 窄栏里 32px 图标的居中位），不跟着宽度跑 */
+    #la-sidebar[data-sidebar-collapsed="1"] [data-shell-brand] {
+        justify-content: flex-start;
+        padding-inline: 12px;
+        cursor: pointer;
+    }
+    #la-sidebar[data-sidebar-collapsed="1"] [data-brand-icon] {
+        display: flex !important;
+    }
+    #la-sidebar[data-sidebar-collapsed="1"] [data-shell-brand]:hover {
+        background-color: var(--la-sidebar-hover-bg);
+    }
+  }
+}
+
+/* pat 暗色覆盖（html.dark 时 surface 反色）
+⚠️ 选择器必须是 `:root.dark`（0,2,0）而不是 `html.dark`（0,1,1），否则会被同层的 `:root[data-theme="…"]` 色板规则压过。 */
+@layer theme {
+    :root.dark {
+        --color-surface:        oklch(0.18 0.02 260);
+        --color-surface-2:      oklch(0.22 0.02 260);
+        --color-fg:             oklch(0.92 0.01 260);
+        --color-muted:          oklch(0.65 0.02 260);
+        --color-faint:          oklch(0.50 0.015 260);
+        --color-line:           oklch(0.32 0.02 260);
+    }
+}
+
+/* Tailwind v4 的 @theme inline 段会把 token 表达式 inline 进 utility 规则（不保留 var() 引用）→ 只改 html.dark 下的 --color-* 变量无效，
+所以这里直接给 surface 相关工具类写死暗色值。 */
+@layer utilities {
+    html.dark .bg-page       { background-color: oklch(0.16 0.02 260) !important; }
+    html.dark .bg-surface    { background-color: oklch(0.18 0.02 260) !important; }
+    html.dark .bg-surface-2  { background-color: oklch(0.22 0.02 260) !important; }
+    html.dark .text-fg       { color:             oklch(0.92 0.01 260) !important; }
+    html.dark .text-muted    { color:             oklch(0.65 0.02 260) !important; }
+    html.dark .text-faint    { color:             oklch(0.50 0.015 260) !important; }
+    html.dark .border-line   { border-color:     oklch(0.32 0.02 260) !important; }
+    html.dark .divide-line > :not([hidden]) ~ :not([hidden]) {
+        border-color: oklch(0.32 0.02 260) !important;
+    }
+    html.dark .hover\:bg-surface-2:hover {
+        background-color: oklch(0.25 0.02 260) !important;
+    }
+}
+
+/* 弹窗最大化（la-* 组件层里与 modal 相关的那部分） */
+@layer components {
+    /* linkadmin-admin modal 最大化：撑满整个 viewport。
+       用 :has() 选择器在 .hs-overlay 容器有 maximized card 时调整布局。 */
+    .hs-overlay:has(> [data-modal-card][data-maximized]) {
+        padding: 0 !important;
+    }
+    .hs-overlay:has(> [data-modal-card][data-maximized]) > [data-modal-card] {
+        max-width: 100vw !important;
+        max-height: 100vh !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+    }
+}
+
+/* 弹窗顶栏 / 底栏配色（modal.js 的 [data-modal-header] / [data-modal-footer] 钩子，Modal 与 Drawer 共用）。
+⚠️ 必须未分层 —— 要压过骨架上 hardcode 的 text-fg / text-muted / hover:bg-surface-2 / py-2.5（都在 @layer utilities）。 */
+.hs-overlay [data-modal-header] {
+    background-color: var(--la-sidebar-bg);
+    border-color: var(--la-sidebar-border);
+    padding-block: 0.5rem;              /* 顶栏高度（比原 py-2.5 矮一档） */
+}
+.hs-overlay [data-modal-header] h3     { color: var(--la-sidebar-strong); }
+.hs-overlay [data-modal-header] button { color: var(--la-sidebar-fg); line-height: 1; }  /* 继承的 24px 行高会把按钮撑到 36px */
+.hs-overlay [data-modal-header] button:hover {
+    background-color: var(--la-sidebar-hover-bg);
+    color: var(--la-sidebar-hover-fg);
+}
+.hs-overlay [data-modal-footer] {
+    background: color-mix(in oklab, var(--border) 55%, var(--background));  /* 与 .la-panel-heading 同色 */
+}
+/* 弹窗最小化到左下角的 chip：与顶栏同一套（侧栏变量）底色 / 字色 */
+[data-modal-minimized-chip] {
+    background-color: var(--la-sidebar-bg);
+    border-color: var(--la-sidebar-border);
+}
+[data-modal-minimized-chip] [data-chip-restore]       { color: var(--la-sidebar-strong); }
+[data-modal-minimized-chip] [data-chip-restore]:hover { color: var(--la-sidebar-hover-fg); }
+[data-modal-minimized-chip] [data-chip-close]         { color: var(--la-sidebar-fg); }
+[data-modal-minimized-chip] [data-chip-close]:hover   { color: #f87171; }
+
+/* 树形列表（权限规则 / 用户规则 / 角色 —— crud-table.js 给树形表容器挂 .la-tree-table）：加大每层缩进 + 每层祖先一条通栏竖向导引线 + 折叠控件（跟随主题）。
+⚠️ 必须未分层，且选择器要把 `.tabulator-row .tabulator-cell` 写全 —— Tabulator vendored 样式是未分层的，它的树控件规则多一层（0,3,0 / 0,4,0），只写两层 class 压不过；⚠️ --la-tree-level 由 crud-table.js 的 rowFormatter 写到承载列单元格上，--la-tree-indent 要与各 mod 传的 tree.indent 一致。 */
+.la-tree-table {
+    --la-tree-indent: 24px;
+    --la-tree-line: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+
+.la-tree-table .tabulator-row .tabulator-cell[tabulator-field="title"] {
+    /* 顶层行没有 Tabulator 的拐角占位（子行才有）→ 补 15px（拐角 10px + 间距 5px），
+       让各层缩进步长一致、下一层的导引线正好落在父级折叠控件的中线上 */
+    --la-tree-pad: calc(14px + 15px * clamp(0, 1 - var(--la-tree-level, 0), 1));
+    padding-left: var(--la-tree-pad);
+    /* 竖线落在每层缩进的末尾一格（对齐本行 └ 拐角的左边框）；顶层 --la-tree-level=0 → 不画 */
+    background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(var(--la-tree-indent) - 1px),
+        var(--la-tree-line) calc(var(--la-tree-indent) - 1px),
+        var(--la-tree-line) var(--la-tree-indent)
+    );
+    background-size: calc(var(--la-tree-level, 0) * var(--la-tree-indent) + 1px) 100%;
+    background-repeat: no-repeat;
+    background-position: 14px 0;          /* = 单元格原始 padding-left（Tabulator 默认 14px） */
+}
+/* 没有子节点的行没有折叠控件 → 在拐角**之后**补出控件的占位（14px + 6px 间距），同级名称左对齐。
+⚠️ 不能用 padding 补 —— padding 会把拐角一起推走，拐角就脱离导引线了；所以顶层（无拐角）用 padding，子层加大拐角的右间距。 */
+.la-tree-table .tabulator-row .tabulator-cell[tabulator-field="title"]:not(:has(.tabulator-data-tree-control)) {
+    padding-left: calc(var(--la-tree-pad) + 20px * clamp(0, 1 - var(--la-tree-level, 0), 1));
+}
+.la-tree-table .tabulator-row .tabulator-cell[tabulator-field="title"]:not(:has(.tabulator-data-tree-control)) .tabulator-data-tree-branch {
+    margin-right: 25px;
+}
+/* ★ 树列表的「名称列」内容与表头齐平 —— 原来的基础缩进 29px（= 14 + 15）让内容比表头右移一格，看着像没左对齐；改成 14px（= 单元格的常规内边距）。
+⚠️ 必须未分层（分层的压不过未分层的，同文件里靠后写 ⇒ 覆盖上面那条的 `--la-tree-pad`）；⚠️ 叶子行那 +20px 的「折叠控件占位」补偿不动 ⇒ 同级名称仍然对齐（父级带控件、子级不带）。 */
+.la-tree-table .tabulator-row .tabulator-cell[tabulator-field="title"] {
+    --la-tree-pad: 14px;
+}
+
+/* 拐角（└）只当占位用：竖线已由上面的单元格背景画成通栏导引线，拐角自己的竖 / 横不再画 */
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-branch {
+    width: 10px;
+    border: 0;
+}
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control {
+    width: 14px;
+    height: 14px;
+    margin: 0 6px 0 0;
+    border: 1px solid color-mix(in oklab, var(--foreground) 28%, transparent);
+    border-radius: 4px;
+    background: var(--background);
+}
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control:hover {
+    background: color-mix(in oklab, var(--foreground) 8%, var(--background));
+}
+/* 折叠控件里的 + / −：原样式写死 #333 / #212529（暗色下看不见）→ 跟随主题。
+⚠️ 只给「展开态」的竖线（-expand 自身）上色；「收起态」(-collapse) 的竖线必须保持透明 —— 否则 − 会被画成 +，展开/收起两种状态长得一样。 */
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-collapse {
+    background: transparent;
+}
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand,
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-collapse::after,
+.la-tree-table .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand::after {
+    background: var(--foreground);
+}
+
+/* 冻结在右侧的列（操作列）：与滚动区之间的分隔线 1px（Tabulator 默认 2px）。
+⚠️ 未分层 + 选择器要比 vendored 的多一个类（vendored 是未分层的，表头与单元格那条都是 4 个类，同权重时按加载顺序决胜 —— vendor 在后会赢）；⚠️ 这条线在右边冻结列上是 border-left（朝向滚动区那一侧），它的 border-right 是 0（贴着表格右缘）。 */
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen.tabulator-frozen-right,
+.tabulator .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+    border-left-width: 1px;
+}
+
+/* 「Route」列头**保持原样大小写** —— 表头默认 text-transform: uppercase（ROUTE），
+   与新增 / 编辑表单里的「Route」不一致；⚠️ 只放开两个规则页（其它表的 name 列头是中文，不受影响）。 */
+#la-rule-table .tabulator-header .tabulator-col[tabulator-field="name"] .tabulator-col-title,
+#la-user-rule-table .tabulator-header .tabulator-col[tabulator-field="name"] .tabulator-col-title {
+    text-transform: none;
+}
+
+/* 分页页码之间留缝 —— vendored 的 `.tabulator-pages` 是 inline-flex 且自身没有 gap（paginator 的 gap 只管得到它外面）。
+⚠️ 未分层 + 多带一个类，压过 vendored 的 `.tabulator .tabulator-footer .tabulator-pages`。 */
+.tabulator .tabulator-footer .tabulator-paginator .tabulator-pages {
+    gap: 4px;
+}
+
+/* 空态：「暂无数据」落在表体正中 —— vendored 是 padding 顶 80 / 底 60 的偏上排布，这里给空表一个最小高度并整体居中。
+⚠️ 高度加在 tableholder 上（不是占位块上）：vendored 有一条按渲染模式选占位块的规则（属性选择器多算一个类 → 权重更高，且 vendor CSS 是运行时注入的、在框架 CSS 之后）→ 压不过它；改用 `:has()` 给「装着占位块的表体」撑高，占位块 100% 跟着变高，内容自然居中；⚠️ 未分层（vendored 的 Tabulator 样式是未分层的）。 */
+.tabulator .tabulator-tableholder:has(> .tabulator-placeholder) {
+    min-height: 240px;
+}
+.tabulator .tabulator-tableholder .tabulator-placeholder {
+    padding: 24px 16px;
+    justify-content: center;
+}
+
+/* 侧栏：配色全部读上面的 --la-sidebar-* 变量（深色 / 浅色两套） */
+@layer components {
+    #la-sidebar {
+        background-color: var(--la-sidebar-bg);
+        color: var(--la-sidebar-fg);
+        border-right: 1px solid var(--la-sidebar-border);
+    }
+    #la-sidebar [data-shell-brand] { color: var(--la-sidebar-strong); border-bottom-color: var(--la-sidebar-border); }
+    #la-sidebar nav > p { color: var(--la-sidebar-muted); }
+    #la-sidebar .la-menu-item { color: var(--la-sidebar-fg); }
+    #la-sidebar .la-menu-item:hover { background-color: var(--la-sidebar-hover-bg); color: var(--la-sidebar-hover-fg); }
+    #la-sidebar .la-menu-item.is-active { background-color: var(--la-sidebar-active-bg); color: var(--la-sidebar-active-fg); font-weight: 500; }
+    #la-sidebar .la-menu-chevron { color: var(--la-sidebar-muted); }
+    #la-sidebar [data-menu-panel] { border-left-color: var(--la-sidebar-border); }
+}
+
+/* la-* 完整组件层（card / input / form / nav / error）—— 国内 layui 风格视觉口径。 */
+@layer components {
+    /* 搜索条：label + 控件成组，整体左对齐、每组后面留间距（按钮组除外），放不下自然换行。
+⚠️ 必须 !important —— 视图里写的是弹性换行 + 间距工具类，而 Tailwind 的工具类在 utilities 层 → 层序在后 → 压过本层（components）的规则，哪怕选择器更具体也一样输（级联层按层序决胜，不看选择器权重）。 */
+    .la-search-mount.la-search-grid {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center;
+        column-gap: 0 !important;      /* 组距统一由 .la-search-item 的 margin-right 给 */
+        row-gap: 0 !important;        /* 行距统一由组的 margin-bottom 给 */
+    }
+    .la-search-grid > .la-search-item,
+    .la-search-grid > [data-crud-range-group],
+    .la-search-grid > [data-crud-cascade-group] {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 0 0 auto;               /* 按内容宽，不拉伸 —— 左对齐靠这个 */
+        margin: 0 1.5rem 0.75rem 0;   /* 组后面的间距 + 组与组之间的行距 */
+    }
+    .la-search-grid > .la-search-item.la-search-actions {
+        margin-right: 0;
+    }
+    /* 列表工具栏的按钮顺序：批量 → 新增 → 列设置 → 导出（视图里「新增」写在「批量」前面也按这个顺序显示）—— 框架 + 全部插件的列表页一次统一，不用逐个视图改 DOM 顺序。
+⚠️ 导出按钮被 admin/crud/export.js 升级成「格式下拉」后，容器上才有定位标记（按钮自己的 data-crud-action 已被摘掉）；⚠️ 「列设置」与导出同档（order 都是 3）→ 谁在 DOM 里靠前谁显示在左（admin/crud/column-picker.js 把按钮插在导出按钮前面 → 列设置在导出左边）。 */
+    [data-crud-bulk-menu]        { order: 1; }
+    [data-crud-action="add"]     { order: 2; }
+    /* 工具栏里的「上传」按钮（附件管理）—— 与「新增」同一档（主操作）→ 排在「批量」之后、「导出」之前。 */
+    [data-crud-upload-toolbar]   { order: 2; }
+    [data-crud-action="export"],
+    [data-crud-export-wrap]      { order: 3; }
+    [data-la-columns-wrap]       { order: 3; }
+
+    /* 「列设置」按钮 —— 用户自定义过列（勾选 / 顺序）时高亮提醒。⚠️ 只改「描边 + 图标色」，不动底色 —— 底色一改就跟工具栏里那个主色按钮（新增）撞脸，反而分不出谁是谁。
+⚠️ 选择器必须带 .la-btn-default —— 按钮身上是 la-btn-default（没有 la-btn），写成 `.la-btn.la-btn-active` 一条都匹配不上（静默不生效）；写成 `[data-la-active]` 单类又和 .la-btn-default 同权重、且排在它前面 → 还是输。 */
+    .la-btn-default.la-btn-active,
+    .la-btn-default[data-la-active="1"] {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    /* 组里的控件要**能缩** —— flex 项目的 min-width 默认是 auto
+       → input 的最小宽按 size 属性算（≈180px）→ 窄屏下撑破格子、压到隔壁组上。 */
+    .la-search-grid > .la-search-item > input,
+    .la-search-grid > .la-search-item > select {
+        min-width: 0;
+    }
+    /* label 按内容宽（不固定宽度、不右对齐）—— 组距由 .la-search-item 的 margin-right 给 */
+    .la-search-grid > .la-search-item > label,
+    .la-search-grid > [data-crud-range-group] > label,
+    .la-search-grid > [data-crud-cascade-group] > label {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .la-card {
+        background-color: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 15px;                 /* 默认内边距统一 15px,覆盖子元素 px-4 py-* 各自为政 */
+        box-shadow: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+    }
+
+    /* 面板容器（panel-default 语义的 tailwind 化）：白底卡片 + 标题条/内容区/页脚三段式，标题条圆角由 overflow-hidden 裁切。 */
+    .la-panel { @apply overflow-hidden rounded-card border border-line bg-surface; box-shadow: var(--shadow-card); }
+    .la-panel-heading {
+        @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5;
+        /* 比 surface-2 深一档(与独立 la-nav 页签条同色调),跟随主题/暗色 */
+        background: color-mix(in oklab, var(--border) 55%, var(--background));
+    }
+    .la-panel-lead    { @apply min-w-0 py-2; }
+    .la-panel-title   { @apply text-lg font-bold text-fg; }
+    .la-panel-desc    { @apply mt-0.5 text-xs text-faint; }
+    .la-panel-tools   { @apply flex flex-wrap items-center gap-2; }
+    .la-panel-body    { @apply p-4; }
+    .la-panel-body-form { @apply max-w-4xl p-4; }
+    .la-panel-footer  { @apply flex flex-wrap items-center gap-2 border-t border-line bg-surface-2 px-4 py-2.5; }
+    /* 标题条内页签:背景继承 heading 灰底,通栏贴底——激活页签白底直接衔接下方内容区;
+       flex-basis 占满换行到 lead 下一行,负 margin 抵消 heading 的 px-4 / pb-2.5 */
+    .la-panel-heading > .la-nav {
+        flex-basis: 100%;
+        margin: 0 -1rem -0.625rem;
+        padding: 0 0.75rem;
+        background: transparent;
+    }
+    .la-input {
+        width: 100%;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background-color: var(--background);
+        padding: 0.5rem 0.75rem;
+        color: var(--foreground);
+        font-size: 0.875rem;
+    }
+    /* ⚠️ 输入框右侧的按钮 —— 与 `.la-input` 同高（42px = 0.5rem×2 内边距 + 24px 内容盒 + 1px×2 边框）。
+⚠️ 别在调用处写小一号的高度档 —— 那是 36 / 40px，比输入框矮一截，一眼看得出没对齐；尺寸归组件 class（跟 .la-input 的高度口径绑在一起：改输入框高度时这里一起改）。 */
+    .la-btn-adjacent { height: 2.625rem; }
+    .la-input::placeholder {
+        color: color-mix(in oklab, var(--foreground) 40%, transparent);
+    }
+    .la-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 30%, transparent);
+    }
+    .la-input[aria-invalid="true"] {
+        border-color: #f87171;
+    }
+    .la-input[aria-invalid="true"]:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 2px color-mix(in oklab, #ef4444 30%, transparent);
+    }
+    /* ⚠️ success / info / warn 必须在这条共享规则里 —— 它们只补颜色，尺寸/布局全靠这条基线。
+    ⚠️ 少了 display:inline-flex → 不是 flex 容器 → la-btn-sm 的 gap 失效。 */
+    .la-btn, .la-btn-primary, .la-btn-default, .la-btn-danger,
+    .la-btn-success, .la-btn-info, .la-btn-warn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        /* ⚠️ 图标与文字的间距 = 0.25rem（4px）—— 与紧凑档 la-btn-sm 一致；
+           0.5rem 对「图标 + 文字」的按钮（如「新增」）偏松。 */
+        gap: 0.25rem;
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: background-color .15s ease, color .15s ease;
+        cursor: pointer;
+        user-select: none;
+    }
+    .la-btn-primary {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+        border: 1px solid var(--primary);
+    }
+    .la-btn-primary:hover {
+        background-color: color-mix(in oklab, var(--primary) 88%, black);
+    }
+    .la-btn-primary:active {
+        background-color: color-mix(in oklab, var(--primary) 78%, black);
+    }
+    .la-btn-default {
+        background-color: var(--background);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+    }
+    .la-btn-default:hover {
+        background-color: color-mix(in oklab, var(--foreground) 4%, var(--background));
+    }
+    .la-btn-danger {
+        background-color: #ef4444;
+        color: #fff;
+        border: 1px solid #ef4444;
+    }
+    .la-btn-danger:hover {
+        background-color: #dc2626;
+    }
+    /* la-btn-success / info / warn —— 补齐颜色档位，让声明式表格按钮能只用 la-btn-* 一套 */
+    .la-btn-success {
+        background-color: #059669;
+        color: #fff;
+        border: 1px solid #059669;
+    }
+    .la-btn-success:hover {
+        background-color: #047857;
+    }
+    .la-btn-info {
+        background-color: #0ea5e9;
+        color: #fff;
+        border: 1px solid #0ea5e9;
+    }
+    .la-btn-info:hover {
+        background-color: #0284c7;
+    }
+    .la-btn-warn {
+        background-color: #f59e0b;
+        color: #fff;
+        border: 1px solid #f59e0b;
+    }
+    .la-btn-warn:hover {
+        background-color: #d97706;
+    }
+
+    /* la-btn-sm —— 表格「操作」列的紧凑尺寸（24px）。
+    ⚠️ 必须排在上面所有 .la-btn-* 之后：同层同权重，靠源码顺序决胜（覆盖它们的 padding / font-size）。 */
+    .la-btn-sm {
+        height: 1.5rem;
+        padding: 0 0.5rem;
+        font-size: 0.75rem;
+        gap: 0.25rem;
+        line-height: 1;
+    }
+    /* 只剩一个图标的按钮（操作列的编辑 / 删除）→ 正方形：宽 = 高，去掉左右内边距 */
+    .la-btn-sm.la-btn-icon {
+        width: 1.5rem;
+        padding: 0;
+    }
+
+    /* 键盘焦点（只在 Tab 导航时出环，鼠标点击不出）+ 禁用态 —— 按钮原先没有这两种状态 */
+    .la-btn:focus-visible, .la-btn-primary:focus-visible, .la-btn-default:focus-visible,
+    .la-btn-danger:focus-visible, .la-btn-success:focus-visible, .la-btn-info:focus-visible, .la-btn-warn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+    .la-btn:disabled, .la-btn-primary:disabled, .la-btn-default:disabled,
+    .la-btn-danger:disabled, .la-btn-success:disabled, .la-btn-info:disabled, .la-btn-warn:disabled,
+    /* aria-disabled：不能用真 disabled 的按钮（如 preline 下拉的触发器 —— 它初始化时跳过 disabled 的触发器） */
+    .la-btn[aria-disabled="true"], .la-btn-primary[aria-disabled="true"], .la-btn-default[aria-disabled="true"],
+    .la-btn-danger[aria-disabled="true"], .la-btn-success[aria-disabled="true"], .la-btn-info[aria-disabled="true"], .la-btn-warn[aria-disabled="true"] {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .la-label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--foreground);
+    }
+
+    /* 表单布局（layui 口径）：双列栅格 + label 右对齐 + 自动装饰 */
+    .la-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        row-gap: 1rem;
+    }
+    .la-form-item {
+        display: grid;
+        /* minmax(0,1fr) 而不是 1fr —— 长内容（长 URL / 宽表格 / pre）不撑破栅格 */
+        grid-template-columns: 110px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 0.75rem;
+    }
+    /* 表单底部操作条：与 .la-form-item 的栅格同构 —— 左侧 110px 留出 label 的空，
+       按钮组落在控件列（与输入框左对齐，而不是顶到最左）。 */
+    .la-form-actions {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        align-items: center;
+        column-gap: 0.75rem;
+    }
+    /* 插件配置页 —— label 列放宽到 140px（长标签「上下文上限（字符）」「阶段封面图基础 URL」在 110px 下折行），按钮行与字段行同宽：按钮组落在控件列，与输入框左边缘对齐。
+⚠️ 字段行与按钮行必须同一套列宽 —— 不同宽就等于按钮与输入框错开。 */
+    /* ⚠️ 选择器用**属性**不用 id —— 配置页改成「一个分组一个 form」，每个 form 的 id 都不同
+       （cfg-tab-<md5>），没有统一的 id 可挂 → 用 data-addon-config-form 认。 */
+    [data-addon-config-form] .la-form-item,
+    [data-addon-config-form] .la-form-actions {
+        grid-template-columns: 140px minmax(0, 1fr);
+    }
+    .la-form-label {
+        display: block;
+        padding-top: 0.5rem;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--foreground);
+    }
+    .la-form-label::after {
+        content: ':';
+    }
+    /* 用户表单 · 头像字段：上传控件缩略图默认是方的，头像要圆形 → 只影响这个字段（class 由视图挂 la-upload-avatar）。
+    ⚠️ grid-template-columns 必须 !important —— 组件层在 utilities 层之前，同层的 lg:grid-cols-4 会赢 → 不加就还是 4 列。 */
+    .la-upload-avatar [data-upload-list] {
+        grid-template-columns: 1fr !important;
+        max-width: 7rem;
+    }
+    .la-upload-avatar .la-upload-thumb {
+        width: 6rem;
+        height: 6rem;
+        margin-inline: auto;
+        border-radius: 9999px;
+    }
+    /* 必填红星：CSS :has 检测格内 input/select/textarea 的 required 属性自动生成
+       ⚠️ label 里已有显式红星（.la-req）时**不再**自动补一颗，否则出现「*昵称*」双星。 */
+    .la-form-item:has(input[required], select[required], textarea[required]) .la-form-label:not(:has(.la-req))::before {
+        content: '*';
+        margin-right: 2px;
+        color: #ef4444;
+    }
+    .la-req {
+        margin-right: 0.125rem;
+        color: #ef4444;
+    }
+
+    /* Parsley 错误落点（字段单元内的空槽位）—— ⚠️ 空的时候必须 display:none：槽位是字段单元的一个子节点，不隐藏就会多出一行空白；父级带纵向间距工具类时还会多出一截间距。 */
+    .parsley-error-slot:empty {
+        display: none;
+    }
+
+    /* 状态页签（Bootstrap nav-tabs 风格：灰底通栏，未选中灰底色块，激活白底相连）
+       条带底色 = border 与 surface-2 调混（跟随主题/暗色）。 */
+    .la-nav {
+        @apply flex flex-wrap items-end gap-1.5 px-3 pt-4;
+        background: color-mix(in oklab, var(--border) 55%, var(--background));
+    }
+    .la-nav-item {
+        @apply inline-flex cursor-pointer select-none items-center gap-1 rounded-t-[4px]
+               px-6 py-2.5 text-sm text-muted transition hover:text-fg;
+    }
+    /* 激活态认两个 class：.active（preline HSTabs 点击时切换的 class）·
+       .is-active（静态/服务端指定）。⚠️ 之前只认 .is-active → 点页签不换高亮。 */
+    .la-nav-item:not(.active):not(.is-active) { @apply bg-line; }
+    .la-nav-item.active,
+    .la-nav-item.is-active { @apply bg-surface font-medium text-fg; }
+    .la-error {
+        margin-top: 0.25rem;
+        display: none;
+        font-size: 0.75rem;
+        color: #ef4444;
+    }
+    .la-error[data-show] {
+        display: block;
+    }
+}
+
+/* linkadmin-admin 8 个 lib 组件 safelist —— 组件模板里 hardcode 的 Tailwind class 静态扫不到，必须显式列出。 */
+@source inline("{la-libs} relative inline-flex h-5.5 w-10 items-center rounded-full transition-colors bg-primary bg-line inline-flex items-center justify-center inline-flex items-center gap-1 inline-flex items-center gap-1.5 inline-flex items-center gap-2 inline-flex items-center gap-3 inline-flex items-center rounded-md inline-flex items-center rounded-full px-2 py-0.5 text-xs inline-flex items-center rounded-lg bg-emerald-50 text-emerald-600 dark\:bg-emerald-500\/10 bg-red-50 text-red-500 dark\:bg-red-500\/10 bg-amber-50 text-amber-500 dark\:bg-amber-500\/10 bg-primary-soft text-primary bg-surface-2 text-muted text-muted text-fg text-faint text-emerald-600 text-red-500 text-amber-500 text-primary text-emerald-50 text-red-50 text-amber-50 dark\:bg-emerald-500\/10 dark\:bg-red-500\/10 dark\:bg-amber-500\/10 fixed inset-0 z-\[10000\] flex items-center justify-center bg-page\/80 backdrop-blur-sm transition-opacity absolute z-10 flex flex-col items-center gap-2 rounded-lg border border-line bg-surface p-6 shadow-card-lg max-h-64 overflow-y-auto grid grid-cols-3 gap-3 cursor-pointer aspect-square border-t border-line rounded-r-full rounded-l-full h-10 w-10 h-5 w-5 size-10 size-5 max-w-40 truncate hover\:bg-surface-2 hover\:text-fg hover\:text-red-500 hover\:bg-red-50 transition fixed top-3 left-3 right-3 bottom-3 m-3 mt-\[12vh\] mx-auto max-w-sm absolute inset-x-0 bottom-0 h-1 bg-emerald-500 bg-amber-500 bg-red-500 bg-emerald-500\/10 bg-amber-500\/10 bg-red-500\/10 hidden flex-1 overflow-hidden overflow-y-auto shrink-0 whitespace-nowrap font-medium font-semibold min-w-\[60px\] hover\:bg-blue-700 hover\:bg-rose-600 hover\:bg-sky-600 hover\:bg-amber-600 hover\:bg-emerald-700 hover\:bg-slate-50 leading-none select-none");
+
+/* 键盘焦点可见：鼠标点击不出环，只有 Tab 导航时出 —— 壳与各页的图标按钮 / 链接原先完全没有焦点样式。
+   ⚠️ checkbox / radio 刻意不要焦点环（见下面那段 !important 规则），这里对它们不生效。 */
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+}
+
+/* linkadmin-admin 工具栏 / 上传预览 / 通用控件（lib 组件基础样式） */
+@layer components {
+    /* la-spinner：loading 用的旋转图标 */
+    .la-spinner {
+        display: inline-block;
+        width: 1.75rem;
+        height: 1.75rem;
+        border: 2px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: la-spin 0.7s linear infinite;
+    }
+    @keyframes la-spin {
+        to { transform: rotate(360deg); }
+    }
+}
+
+/* Tabulator 表头 / 单元格统一居中（框架 + 全部插件的表）
+⚠️ 必须 !important：Tabulator 的 CSS 是运行时懒加载的。 */
+@layer components {
+    /* 表头：文字 + 排序箭头 作为一组居中 */
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-title-holder {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.25rem !important;
+    }
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+        width: auto !important;
+        max-width: 100% !important;
+        text-align: center !important;
+        padding-right: 0 !important;
+    }
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter {
+        position: static !important;
+        right: auto !important;
+        left: auto !important;
+    }
+
+    /* 表头字号：与正文一致 = 14px。
+    ⚠️ vendor 的主题表写的是 11px（比正文还小）→ 这里钉死。 */
+    .tabulator .tabulator-header .tabulator-col,
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+        font-size: 14px !important;
+    }
+
+    /* 表格正文统一 14px，但操作列的按钮仍是 12px。
+    ⚠️ la-btn-sm 用 rem（跟根字号走，不跟表格走）。 */
+    .tabulator .tabulator-row .tabulator-cell .la-btn-sm {
+        font-size: 0.75rem !important;
+    }
+
+    /* 排序箭头：vendor 用 border 拼的 6px 三角形 → 缩到 4px（同样要 !important） */
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+        border-bottom-width: 4px !important;
+        border-left-width: 4px !important;
+        border-right-width: 4px !important;
+    }
+
+    /* 单元格内容：统一居中（压掉列配置里的 hozAlign 内联样式） */
+    .tabulator .tabulator-row .tabulator-cell {
+        text-align: center !important;
+    }
+
+    /* ⚠️ 多选列（.la-col-select）：40px 宽 + 单元格左右各 14px 内边距 → 内容盒只剩 12px → 16~20px 的复选框被 overflow:hidden 裁成「C」形。 */
+    .tabulator .tabulator-row .tabulator-cell.la-col-select {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .tabulator .tabulator-header .tabulator-col.la-col-select .tabulator-col-content {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .tabulator .la-col-select input[type='checkbox'] {
+        width: 1rem !important;
+        height: 1rem !important;
+        flex: none !important;
+        margin: 0 !important;
+    }
+
+    /* 插件管理页的**分类页签**：la-nav-item 默认 px-6 太宽（一行放不下几个分类）→ 收窄到 px-4。
+       ⚠️ 只作用于这一页 —— 框架其它页签条不动。 */
+    #addons-market [data-mk-tabs] .la-nav-item {
+        padding-inline: 1rem;
+    }
+
+    /* 插件管理列表的「插件列」—— 表头与内容都左对齐。
+    ⚠️ 只作用于这一张表（#addons-market-table），别的表（规则树等）仍按全站口径居中。 */
+    #addons-market-table .tabulator-header .tabulator-col[tabulator-field='title'] .tabulator-col-title-holder {
+        justify-content: flex-start !important;
+    }
+    #addons-market-table .tabulator-header .tabulator-col[tabulator-field='title'] .tabulator-col-title {
+        text-align: left !important;
+    }
+    #addons-market-table .tabulator-row .tabulator-cell[tabulator-field='title'] {
+        text-align: left !important;
+    }
+
+    /* 全站表格的列分隔线（框架 + 全部插件统一）。
+    ⚠️ 颜色用 var(--tabulator-border-color, 兜底值)：主题表没加载时 var() 缺失会让整条声明失效 → 退化成无边框。 */
+    .tabulator .tabulator-header .tabulator-col {
+        border-right: 1px solid var(--tabulator-border-color, #f1f5f9) !important;
+    }
+    .tabulator .tabulator-row .tabulator-cell {
+        border-right: 1px solid var(--tabulator-border-color, #f1f5f9) !important;
+    }
+    /* 插件管理列表单元格垂直居中（插件列单独覆盖成 flex-start，其内容块需 w-full，否则 flex item 收缩 → 截断失效）。
+    ⚠️ 必须 !important + inline-flex：vendor 的 cell 是 inline-block（不加不生效），而格子靠 inline-block 并排，换成块级 flex 会竖着叠起来。 */
+    #addons-market-table .tabulator-row .tabulator-cell {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    #addons-market-table .tabulator-row .tabulator-cell[tabulator-field='title'] {
+        justify-content: flex-start !important;
+    }
+
+    /* 最后一列不画右边线 —— 它已经贴着表格外框了（再画一根会变成双线）。
+    ⚠️ 必须用 :last-of-type 而不是 :last-child —— Tabulator 会在每一列后面插入别的元素。 */
+    .tabulator .tabulator-header .tabulator-col:last-of-type,
+    .tabulator .tabulator-row .tabulator-cell:last-of-type {
+        border-right: none !important;
+    }
+
+    /* 表格外观（表头上下边框 + 行底色）的缓存兜底。
+    ⚠️ 与 public/static/ext/tabulator/tabulator-tailwind.css 的同名 token 必须同步。 */
+    :root {
+        /* 颜色全部从设计 token 派生（与 tabulator-tailwind.css 同口径）→ 换主题 / 暗色时表格跟着变 */
+        --tabulator-border-color: color-mix(in oklab, var(--border) 55%, var(--background)) !important;
+        --tabulator-row-alt-background-color: color-mix(in oklab, var(--foreground) 3%, var(--background)) !important;
+        --tabulator-row-hover-background-color: color-mix(in oklab, var(--foreground) 6%, var(--background)) !important;
+        --tabulator-header-text-color: var(--foreground) !important;
+        --tabulator-text-size: 14px !important;
+    }
+    /* 表格外框的**上边框**让给表头画（否则表头上边框 + 外框上边框叠成 2px 双线） */
+    .tabulator {
+        border-top: none !important;
+    }
+    /* 表头被隐藏 → 上边框还给外框（否则表格顶边没线） */
+    .tabulator:has(> .tabulator-header.tabulator-header-hidden) {
+        border-top: 1px solid var(--tabulator-border-color, #f1f5f9) !important;
+    }
+    .tabulator .tabulator-header {
+        /* ① 上边框 = 表格外框（同色同宽） */
+        border-top: 1px solid var(--tabulator-border-color, #f1f5f9) !important;
+        /* ② 下边框：比列分隔线深一档（原来是 #dee2e6） */
+        border-bottom: 1px solid color-mix(in oklab, var(--foreground) 15%, var(--background)) !important;
+    }
+}
+
+/* 表格列「左对齐」退出键（.la-col-left）
+⚠️ 必须比全局规则特异性更高（同类多一个类）且同样 !important —— 全局规则是 !important 的（Tabulator 把 hozAlign 写成内联 style）。 */
+@layer components {
+    .tabulator .tabulator-row .tabulator-cell.la-col-left {
+        text-align: left !important;
+    }
+
+    .tabulator .tabulator-header .tabulator-col.la-col-left .tabulator-col-title {
+        text-align: left !important;
+    }
+
+    .tabulator .tabulator-header .tabulator-col.la-col-left .tabulator-col-title-holder {
+        justify-content: flex-start !important;
+    }
+}
+
+/* checkbox / radio —— 对齐 Preline 5 官方观感；⚠️ 本项目刻意不要 Preline 的焦点环（密集控件满屏蓝圈）。 */
+@layer components {
+    /* 未选中：白底 + 1px 灰边框（Preline 官方） */
+    input:where([type=checkbox]):not(.sr-only),
+    input:where([type=radio]):not(.sr-only) {
+        background-color: var(--color-surface) !important;    /* Preline: #fff（暗色下随 surface 变深） */
+        border-color: var(--color-slate-500) !important;      /* Preline: slate-500 */
+    }
+
+    /* 选中态：蓝底 + 白勾（白色对勾是 forms 插件画的 background-image，保留）。
+    ⚠️ border-color 必须显式归零 —— 上一条规则的 !important 会盖掉 Preline。 */
+    input:where([type=checkbox]):not(.sr-only):checked,
+    input:where([type=radio]):not(.sr-only):checked {
+        background-color: var(--color-blue-600) !important;
+        border-color: transparent !important;
+    }
+
+    /* 聚焦态：不要任何环。
+    ⚠️ Preline 官方自带「2px 白 offset 环 + 2px 实心蓝环」—— 本项目刻意偏离：表格行选择框 / 权限树勾选框 / 插件配置多选都是成片密集的控件，焦点环铺开后满屏蓝圈。 */
+    input:where([type=checkbox]):focus,
+    input:where([type=radio]):focus {
+        outline: 2px solid transparent !important;
+        box-shadow: none !important;
+    }
+}
+
+/* 列表工具条：左右不留白，与表格边缘对齐。
+⚠️ 在 CSS 层统一做：工具条内边距散在框架 6 处 + 12 个插件仓 41 处（插件是独立 git 仓），而它与表格同盒两行、表格本身没有这层内边距 → 看着没对齐。 */
+@layer utilities {
+    .la-panel div:has([data-crud-action]):has(~ [id$="-table"]) {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+/* 列表拖动排序（crud-table 的 sortable 能力）
+⚠️ 拖动过程本身的视觉由 Tabulator 原生 .tabulator-moving 提供 —— 这里不再自定义。 */
+@layer components {
+    .la-drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        color: #cbd5e1;
+        user-select: none;
+    }
+    .la-drag-handle:hover {
+        color: #64748b;
+    }
+    .la-drag-handle:active {
+        cursor: grabbing;
+    }
+
+    /* 操作列里的拖动手柄按钮
+    ⚠️ 不用 Tailwind 工具类拼：工具类在 utilities 层，优先级高于 components 层 → 这里的 color 会被盖掉，所以整块写在这里。 */
+    .la-btn-drag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: .25rem;
+        background: #fff;
+        color: #94a3b8;
+        cursor: grab;
+        user-select: none;
+        transition: background-color .15s ease, color .15s ease;
+    }
+    .la-btn-drag:hover {
+        background: #f8fafc;
+        color: #475569;
+    }
+    .la-btn-drag:active {
+        cursor: grabbing;
+    }
+
+    /* ── 滑块（preline range-slider + nouislider）── nouislider 自己的基础样式在 public/static/ext/nouislider/nouislider.min.css
+    ⚠️ 不用工具类拼：工具类在 utilities 层，优先级高于 components 层。 */
+    .la-range-slider .noUi-target {
+        height: .375rem;
+        width: 100%;
+        border-radius: 9999px;
+        border: 1px solid var(--color-line);
+        background: var(--color-surface-2);
+        box-shadow: none;
+    }
+    .la-range-slider .noUi-connect {
+        background: var(--color-primary);
+    }
+    .la-range-slider .noUi-handle {
+        width: 1rem;
+        height: 1rem;
+        right: -.5rem;
+        top: -.375rem;
+        border-radius: 9999px;
+        border: 2px solid var(--color-primary);
+        background: var(--color-surface);
+        box-shadow: 0 1px 2px rgb(0 0 0 / .08);
+        cursor: grab;
+    }
+    .la-range-slider .noUi-handle:active {
+        cursor: grabbing;
+    }
+    /* nouislider 默认给手柄画了两个伪元素圆点 + 悬浮 tooltip → 本项目都不要 */
+    .la-range-slider .noUi-handle::before,
+    .la-range-slider .noUi-handle::after {
+        display: none;
+    }
+    .la-range-slider .noUi-tooltip {
+        display: none;
+    }
+}
+
+/* 经典方形标签页（html[data-tab-style="rect"]，外观面板切换）
+⚠️ 必须用 !important：容器自带 surface 工具类，而暗色那条覆盖规则会输给它。 */
+html[data-tab-style="rect"] [data-tabbar] {
+    background: color-mix(in oklab, var(--background) 96%, var(--foreground) 4%) !important;
+}
+html.dark[data-tab-style="rect"] [data-tabbar] {
+    background: #151b24 !important;
+}
+html[data-tab-style="rect"] #la-tabbar {
+    gap: 0;
+    padding-inline: 0;
+}
+
+/* 菜单搜索面板（顶栏右上角）—— ⚠ 打开时整屏遮罩 + 面板一帧内突变 =「闪」→ 淡入 + 面板轻微下移；关闭也要淡出，否则整屏亮度硬跳回去，同样是「闪」。
+⚠ `is-open` 由 shell.js 在 display:none→block 之后的下一帧挂上 —— 同一帧改 display 的话过渡不会跑（浏览器直接画终态）。 */
+@layer components {
+    #la-search-wrap [data-search-mask],
+    #la-search-wrap [data-search-panel] {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+    }
+
+    #la-search-wrap [data-search-panel] {
+        transform: translateY(-6px);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    #la-search-wrap.is-open [data-search-mask],
+    #la-search-wrap.is-open [data-search-panel] {
+        opacity: 1;
+    }
+
+    #la-search-wrap.is-open [data-search-panel] {
+        transform: translateY(0);
+    }
+}

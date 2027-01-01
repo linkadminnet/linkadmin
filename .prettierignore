@@ -1,0 +1,28 @@
+node_modules/
+vendor/
+storage/
+bootstrap/cache/
+.phpunit.cache/
+
+# Vite 产物（带内容 hash —— 改了源码要重编，别手改也别格式化）
+public/static/build/
+
+public/static/icons/
+
+public/static/ext/
+resources/js/ext/
+
+# ⚠️ Tailwind 编译入口**故意不格式化**：内容由编译器消费（人写的对齐与注释是有意为之），且改一个字节就要重编 → 9 个 hash 命名的受跟踪产物全部改名
+resources/css/
+
+# ⚠️ prettier-plugin-blade 不收敛：`{{ ... }}` 落在 <script> 正文里时，插件每次格式化都把该 echo 之后的 JS 再缩进一级 → 永远格式化不完（换成 @json(...) 这类指令就收敛）
+resources/views/admin/layouts/embed.blade.php
+
+# 插件代码不归本仓管（插件装在 addons/<插件名>/，源码来自插件市场或插件仓）
+addons/
+
+build/
+
+*.min.js
+*.min.css
+*.map

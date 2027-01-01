@@ -1,0 +1,11 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "addons",
+        "tools",
+        "tests",
+        "docs",
+        "memory",
+        "bootstrap/cache"
+    ]
+}

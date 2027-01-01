@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         processIsolation="false"
+         stopOnFailure="false"
+         cacheDirectory=".phpunit.cache"
+         executionOrder="default"
+         beStrictAboutOutputDuringTests="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         displayDetailsOnTestsThatTriggerWarnings="true">
+    <!-- ⚠️ 开源分支不含测试（tests/ 不随包发布）→ 这里不声明 testsuite；
+                 自带用例的贡献者把 tests/ 放回来后，再把下面两段目录声明补上。 -->
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:sYYhPbOKwXKH259rmAQpO5E/R6MqAnLoplfSxP5eGUg="/>
+        <!-- ⚠️ **不能写 mysql** —— 会连开发机真库，建表/删表打在开发数据上。测试用的 sqlite 连接由各测试自己注册（`database.connections.testing`） -->
+        <env name="DB_CONNECTION" value="testing"/>
+        <!-- 兜底：万一有测试用了默认连接 → 报「连不上 :memory:」而不是连上开发机的真库 -->
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- ⚠️ **三端开关固定为「全开」** —— 否则开发者本地 `.env` 的 `WEB_ENABLED=false` / `API_ENABLED=false` 会让整批 web / api 端用例拿 404（基线变红且与代码无关）。要测「某端关掉」在用例里自己改 env -->
+        <env name="ADMIN_ENABLED" value="true"/>
+        <env name="API_ENABLED" value="true"/>
+        <env name="WEB_ENABLED" value="true"/>
+    </php>
+</phpunit>

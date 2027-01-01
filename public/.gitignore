@@ -1,0 +1,6 @@
+build-debug
+auto-test.html
+
+# ⚠️ 依赖流程 e2e 的探针包（setup 生成，teardown 删除）——
+#    每次生成 zip 字节都不同（时间戳）→ 提交进来只会让 git 一直脏。
+/depfix-*.zip

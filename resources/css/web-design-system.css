@@ -1,0 +1,1094 @@
+/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+
+/* web-design-system.css —— LinkAdmin web 端设计系统（la-* 类）
+⚠️ 导入顺序是硬约束：本文件必须排在 @import "tailwindcss" 之前 —— 它声明的层序由先声明者决定。 */
+
+:root {
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-50: #eff6ff;
+  --color-accent-500: #8b5cf6;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-line: #e2e8f0;
+  --color-page: #f8fafc;
+  /* 圆角标尺（与后台 admin 端同口径）：4（小控件：按钮 / 输入框 / 页签 / 菜单项）· 6（容器：卡片 / 面板 / 提示条 / 弹窗）；胶囊与圆形用 999 / 9999px。
+     ⚠️ --radius-card 的真源在 theme/web.css → 这里不再重复声明。 */
+  --shadow-card: 0 1px 3px rgb(15 23 42 / .06), 0 1px 2px rgb(15 23 42 / .04);
+  --shadow-card-lg: 0 12px 32px -8px rgb(15 23 42 / .14);
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+}
+@layer components {
+  /* ⚠️ 原来的 .la-logo（内联 SVG 链环图形标）已删 —— logo 统一走 <x-layout.site-logo />（真源 = basic/site_icon，没配时回落站点名首字母方块）。留着这个类 = 同一处 logo 存在第二套画法 → 两端观感再次分叉。 */
+  .la-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .la-nav__link {
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .la-nav__link:hover {
+    color: var(--color-brand-600);
+    background: var(--color-brand-50);
+  }
+  /* 选中态只给「文字颜色 + 字重」，不铺底色 —— 底色留给 :hover，避免「当前页」和「鼠标悬停」两套高亮在导航里互相打架。 */
+  .la-nav__link--active {
+    color: var(--color-brand-600);
+    font-weight: 600;
+  }
+  .la-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all .15s;
+    line-height: 1.4;
+  }
+  .la-btn--primary {
+    background: linear-gradient(135deg, var(--color-brand-600), var(--color-accent-500));
+    color: #fff;
+    box-shadow: 0 4px 14px rgb(37 99 235 / .30);
+  }
+  .la-btn--primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .la-btn--secondary {
+    background: #fff;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+  .la-btn--secondary:hover {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-600);
+  }
+  .la-btn--ghost {
+    color: var(--color-brand-600);
+    background: var(--color-brand-50);
+  }
+  .la-btn--ghost:hover {
+    background: #dbeafe;
+  }
+  .la-btn--accent {
+    background: var(--color-accent-500);
+    color: #fff;
+    border-color: var(--color-accent-500);
+  }
+  .la-btn--accent:hover {
+    background: var(--color-accent-600);
+    border-color: var(--color-accent-600);
+  }
+  .la-btn--lg {
+    padding: 12px 26px;
+    font-size: 15px;
+    border-radius: 4px;
+  }
+  .la-btn--sm {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+  }
+  .la-btn--danger {
+    background: #dc2626;
+    color: #fff;
+  }
+  .la-btn--danger:hover {
+    background: #b91c1c;
+  }
+  .la-btn--block {
+    width: 100%;
+  }
+  .la-card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .la-card--hover {
+    transition: all .2s;
+  }
+  .la-card--hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-lg);
+    border-color: #bfdbfe;
+  }
+  .la-card__header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .la-card__title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .la-card__body {
+    padding: 24px;
+  }
+  .la-card__footer {
+    padding: 18px 24px;
+    border-top: 1px solid #f1f5f9;
+    background: #f8fafc;
+  }
+  .la-hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 70% -10%, rgb(139 92 246 / .45), transparent 60%), radial-gradient(ellipse 60% 50% at 20% 110%, rgb(59 130 246 / .35), transparent 60%), linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+  }
+  .la-hero__grid {
+    position: absolute;
+    inset: 0;
+    opacity: .07;
+    pointer-events: none;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .la-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgb(255 255 255 / .10);
+    border: 1px solid rgb(255 255 255 / .18);
+    color: #c7d2fe;
+  }
+  .la-hero__title {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin: 20px 0 0;
+  }
+  .la-hero__title em {
+    font-style: normal;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .la-hero__desc {
+    font-size: 18px;
+    color: #cbd5e1;
+    line-height: 1.8;
+    max-width: 640px;
+    margin-top: 20px;
+  }
+  .la-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .la-section {
+    padding: 72px 0;
+  }
+  .la-section--inner {
+    padding: 40px 0 64px;
+  }
+  .la-section__title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    margin: 0;
+  }
+  .la-section__sub {
+    color: var(--color-ink-soft);
+    margin-top: 10px;
+    font-size: 15px;
+  }
+  [class^="ti-"], [class*=" ti-"] {
+    line-height: 1;
+    vertical-align: -0.125em;
+    display: inline-block;
+    font-style: normal;
+  }
+  .la-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .la-tag--blue {
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+  .la-tag--green {
+    background: #ecfdf5;
+    color: #047857;
+  }
+  .la-tag--red {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  .la-tag--amber {
+    background: #fffbeb;
+    color: #b45309;
+  }
+  .la-tag--slate {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .la-tag--violet {
+    background: #f5f3ff;
+    color: #6d28d9;
+  }
+  /* 激活态：实色背景 + 白字（用于当前选中标签） */
+  .la-tag--active {
+    background: var(--color-brand-600);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--color-brand-600);
+  }
+  /* 大号标签（筛选 Tab 等可点击场景） */
+  .la-tag--lg {
+    padding: 6px 16px;
+    font-size: 14px;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .la-tag--lg:hover {
+    filter: brightness(0.96);
+  }
+  .la-tag--lg i {
+    font-size: 15px;
+  }
+  /* 主题蓝选中态（实心蓝底白字） */
+  .la-tag--blue-deep {
+    background: var(--color-brand-600);
+    color: #ffffff;
+  }
+  /* 琥珀实心（悬赏积分选中态） */
+  .la-tag--amber-deep {
+    background: #d97706;
+    color: #ffffff;
+  }
+  /* 浅灰实心（「不悬赏」选中态） */
+  .la-tag--slate-deep {
+    background: #94a3b8;
+    color: #ffffff;
+  }
+  /* 紫色实心（关联插件选中态） */
+  .la-tag--violet-deep {
+    background: #7c3aed;
+    color: #ffffff;
+  }
+  /* 绿色实心（标签「已选中」态 —— 区别于 la-tag--green 的浅底） */
+  .la-tag--green-deep {
+    background: #059669;
+    color: #ffffff;
+  }
+
+  /* ── 可点选的 pill（帖子类型 / 悬赏档位 / 标签 / 已投票按钮）── 激活态 = 实色底 + 白字 + 同色描边（此前只有「浅底 + 边框色变化」，在浅色底上看不出选中）。 */
+  .la-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: #f1f5f9;          /* = la-tag--slate */
+    color: #475569;
+    transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+  }
+  .la-pill:hover {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .la-pill i {
+    font-size: 15px;
+  }
+  /* 激活态：实色底 + 白字 + 同色描边（足够醒目） */
+  .la-pill--active {
+    background: var(--color-brand-600);
+    border-color: var(--color-brand-600);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand-600) 22%, transparent);
+  }
+  .la-pill--active:hover {
+    background: var(--color-brand-700);
+    border-color: var(--color-brand-700);
+    color: #ffffff;
+  }
+  /* 琥珀实心激活（悬赏档位选中） */
+  .la-pill--active-amber {
+    background: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px color-mix(in oklab, #d97706 22%, transparent);
+  }
+  .la-pill--active-amber:hover {
+    background: #b45309;
+    border-color: #b45309;
+    color: #ffffff;
+  }
+  /* 绿色实心激活（标签选中） */
+  .la-pill--active-green {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px color-mix(in oklab, #059669 22%, transparent);
+  }
+  .la-pill--active-green:hover {
+    background: #047857;
+    border-color: #047857;
+    color: #ffffff;
+  }
+  /* 红色实心激活（置顶 / 危险类筛选）—— 与「置顶」筛选配套 */
+  .la-pill--active-red {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px color-mix(in oklab, #dc2626 22%, transparent);
+  }
+  .la-pill--active-red:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+  }
+  .la-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  /* 左右排列：label 在左固定宽，控件在右。
+     ⚠️ 只在 ≥ sm 生效：手机上保持竖排（label 在上），否则 96px 的 label 列会把控件挤到只剩一百多 px。 */
+  @media (min-width: 40rem) {
+    .la-field--inline {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .la-field--inline > .la-field__label {
+      width: 96px;
+      flex-shrink: 0;
+      padding-top: 11px;
+      text-align: right;
+      color: var(--color-ink, #1e293b);
+      font-size: 13px;
+    }
+    .la-field--inline > .la-field__help {
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    /* 单行字段（头像 / 用户名 / 性别 等无 helper 的短内容）：label 与 value 垂直居中对齐 */
+    .la-field--center {
+      align-items: center;
+    }
+  }
+  .la-field--center > .la-field__label {
+    padding-top: 0;
+  }
+  .la-field__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .la-field__label em {
+    color: #dc2626;
+    font-style: normal;
+    margin-left: 2px;
+  }
+  .la-input, .la-select, .la-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--color-ink);
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+    font-family: inherit;
+  }
+  .la-input:focus, .la-select:focus, .la-textarea:focus {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgb(59 130 246 / .15);
+  }
+  /* 登录 / 注册表单：输入框高度对齐后台登录（42px = 24px 行高 + 8px×2 内边距 + 1px×2 边框） */
+  .la-auth-form .la-input {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  select.la-input, .la-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  /* ⚠️ 2026-12-17 按用户要求调淡：#64748b（对比度 4.76:1）→ #7c8ba1（3.46:1）。不满足 WCAG AA（正文级文字要 4.5:1）—— 这是明确的产品取舍，别顺手改回去；上一档 #64748b 已是 AA 下能取的最淡值，再淡只会更低。
+     ⚠️ 连带裸 input::placeholder —— web 端有 8 处不带 .la-input 的输入框（center 插件），它们走 preflight 的 #6a7282 → 不改会比上面这些更深，两头不一致。 */
+  .la-input::placeholder, .la-textarea::placeholder,
+  input::placeholder, textarea::placeholder {
+    color: #7c8ba1;
+  }
+  /* 手机上输入框 16px —— iOS Safari 聚焦 < 16px 的输入框会自动放大整个页面。 */
+  @media (max-width: 39.99rem) {
+    .la-input, .la-select, .la-textarea {
+      font-size: 16px;
+    }
+  }
+  .la-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .la-input-wrap > i {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .la-input-wrap .la-input {
+    padding-left: 40px;
+  }
+  .la-field__help {
+    font-size: 12px;
+    color: #64748b;   /* 浅灰：更淡的一档在白底上只有约 2.6:1，过不了 WCAG AA */
+  }
+  .la-field__error {
+    font-size: 12px;
+    color: #dc2626;
+  }
+  /* Parsley 错误占位（由 view 硬编码 .parsley-error-slot 控制位置） */
+  .parsley-error-slot {
+    min-height: 0;
+  }
+  /* ⚠️ **空的时候必须 display:none** —— .la-field 是 flex + gap:7px，
+     空槽位仍是一个 flex 子项 → 白白多出 7px 间距（无内容的字段之间也会有一段空隙）。 */
+  .parsley-error-slot:empty {
+    display: none;
+  }
+  .parsley-error-slot:not(:empty) {
+    margin-bottom: 2px;
+  }
+  .la-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .la-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .la-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+  .la-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  .la-pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .la-pager__item {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-line);
+    background: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .la-pager__item:hover {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-600);
+  }
+  .la-pager__item--active {
+    background: var(--color-brand-600);
+    border-color: var(--color-brand-600);
+    color: #fff;
+  }
+  .la-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--color-brand-500), var(--color-accent-500));
+  }
+  .la-avatar--xs {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+  .la-avatar--sm {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .la-avatar--md {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+  .la-avatar--lg {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+  }
+  /* 头像上传触发按钮（hover/focus 时显示半透明遮罩 + 上传图标） */
+  .la-avatar-hover {
+    position: relative;
+    display: inline-flex;
+    border-radius: 9999px;
+    cursor: pointer;
+    overflow: hidden;
+    line-height: 0;
+  }
+  .la-avatar-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.55);
+    color: #fff;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+  .la-avatar-hover:hover .la-avatar-overlay,
+  .la-avatar-hover:focus-within .la-avatar-overlay {
+    opacity: 1;
+  }
+  .la-qrcode i {
+    font-size: 36px;
+    color: var(--color-brand-500);
+  }
+  .la-qrcode span {
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .la-sidenav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .la-sidenav__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .la-sidenav__link:hover {
+    background: #f1f5f9;
+    color: var(--color-ink);
+  }
+  .la-sidenav__link--active {
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+    font-weight: 600;
+  }
+  .la-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .la-tree__link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .la-tree__link:hover {
+    background: #f1f5f9;
+    color: var(--color-ink);
+  }
+  .la-tree__link--active {
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+    font-weight: 600;
+  }
+  .la-tree__link--sub {
+    padding-left: 28px;
+    font-size: 13px;
+    color: #64748b;
+  }
+  .la-tree__link--sub:hover {
+    color: var(--color-ink);
+  }
+  .la-tree__link--sub.la-tree__link--active {
+    color: var(--color-brand-700);
+  }
+  .la-tree__toggle {
+    width: 100%;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+  }
+  .la-tree__chevron {
+    font-size: 15px;
+    color: #94a3b8;
+    transition: transform .15s;
+  }
+  .la-tree__group--collapsed .la-tree__chevron {
+    transform: rotate(-90deg);
+  }
+  .la-tree__group--collapsed .la-tree__children {
+    display: none;
+  }
+  .la-scroll {
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .la-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .la-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+  .la-empty {
+    text-align: center;
+    padding: 64px 24px;
+    color: #94a3b8;
+  }
+  .la-empty__icon {
+    font-size: 44px;
+    margin-bottom: 12px;
+  }
+  .la-empty__text {
+    font-size: 15px;
+  }
+  .la-stat {
+    padding: 22px 24px;
+  }
+  .la-stat__label {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .la-stat__value {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-top: 6px;
+  }
+  .la-stat__trend {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  /* 二维码占位（收银台演示用 · 实际接入时换成真实二维码） */
+  .la-qrcode {
+    width: 200px;
+    height: 200px;
+    border-radius: 6px;
+    border: 1px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+    background: repeating-conic-gradient(#f1f5f9 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+  }
+  .la-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .la-steps__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+  .la-steps__item--active {
+    color: var(--color-brand-600);
+    font-weight: 600;
+  }
+  .la-steps__dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #64748b;
+  }
+  .la-steps__item--active .la-steps__dot {
+    background: var(--color-brand-600);
+    color: #fff;
+  }
+  .la-steps__line {
+    width: 48px;
+    height: 2px;
+    background: #e2e8f0;
+    margin: 0 12px;
+  }
+  .hs-dropdown-menu {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+  .hs-dropdown.open .hs-dropdown-menu, .hs-dropdown-menu.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .hs-overlay {
+    opacity: 0;
+  }
+  .hs-overlay.open, .hs-overlay.opened {
+    opacity: 1;
+  }
+  .la-fade-in {
+    animation: la-fade-in .3s ease-out;
+  }
+  @keyframes la-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* 微信绑定 / 自动登录确认弹窗组件 —— 品牌渐变头部（蓝→紫，与 la-btn--primary 全站视觉一致）。 */
+  .la-modal-panel {
+    transform: translateY(12px) scale(.98);
+    transition: transform .25s ease;
+  }
+  .open > .la-modal-panel {
+    transform: translateY(0) scale(1);
+  }
+  .la-brand-head {
+    position: relative;
+    padding: 28px 24px 32px;
+    background: linear-gradient(135deg, var(--color-brand-600), var(--color-accent-500));
+    text-align: center;
+  }
+  .la-brand-head::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -40px;
+    width: 224px;
+    height: 80px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / .15);
+    filter: blur(24px);
+    pointer-events: none;
+  }
+  .la-brand-close {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: rgb(255 255 255 / .75);
+    transition: all .15s;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  .la-brand-close:hover {
+    background: rgb(255 255 255 / .15);
+    color: #fff;
+  }
+}
+.la-tab {
+  flex: 1;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.la-tab:hover {
+  color: #334155;
+}
+.la-tab.active {
+  background: #fff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+}
+.la-shot {
+  aspect-ratio: 16 / 9;
+}
+
+
+
+/* Preline 5 触发器 / 策略辅助类 —— 预编译 CSS 不识别任意属性类，需显式定义对应 CSS 变量供 Preline 的 getClassProperty 读取。 */
+.la-hover-dropdown {
+  --trigger: hover;
+}
+.la-fixed-dropdown {
+  --strategy: fixed;
+}
+
+/* user-home.html 我的主页自定义类 —— 与 la-* 体系对齐，类前缀 uh- 表示 user-home，避免与 Tailwind utility 冲突。 */
+.uh-hero {
+  position: relative;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  overflow: hidden;
+}
+.uh-hero__grid {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(59,130,246,0.15), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139,92,246,0.18), transparent 50%);
+  pointer-events: none;
+}
+.uh-avatar {
+  flex-shrink: 0;
+  width: 88px; height: 88px;
+  font-size: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.uh-follow-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px;
+  font-size: 14px; font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.95;
+  transition: all .15s;
+}
+.uh-follow-btn:hover:not([disabled]) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.uh-follow-btn:disabled { cursor: wait; opacity: 0.6; }
+.uh-follow-btn--following {
+  background: rgba(16, 185, 129, 0.20);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: rgb(167, 243, 208);
+}
+.uh-follow-btn--following:hover:not([disabled]) {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: rgb(252, 165, 165);
+}
+.uh-stats {
+  margin-top: 2rem;
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2rem;
+  row-gap: 0.75rem;
+  border-radius: 6px;
+  padding: 1rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.35);
+}
+.uh-stat {
+  display: inline-flex; align-items: baseline; gap: 0.375rem;
+  font-size: 12px; color: rgb(203, 213, 225);
+}
+.uh-stat__value { font-size: 1.25rem; font-weight: 800; }
+
+/* 主体两栏布局：移动端单列 + aside 上移；桌面端两栏 + 卡片化 */
+.uh-layout { display: flex; flex-direction: column; gap: 2rem; }
+.uh-aside  { width: 100%; order: -1; }
+.uh-aside-extra { display: none; }
+@media (min-width: 64rem) {
+  .uh-layout { flex-direction: row; align-items: flex-start; }
+  .uh-aside  { width: 300px; flex-shrink: 0; order: 0; }
+  .uh-aside-extra { display: block; }
+}
+
+/* 内容导航：移动端横向滚动胶囊，桌面端纵向侧栏 */
+.uh-nav {
+  display: flex; gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.uh-nav__item {
+  flex-shrink: 0;
+  width: 100%;
+  border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 14px; font-weight: 500;
+  color: var(--color-ink-soft, #475569);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.uh-nav__item:hover { background: #f1f5f9; color: var(--color-ink, #0f172a); }
+.uh-nav__item.active {
+  background: var(--color-brand-50, #eff6ff);
+  color: var(--color-brand-700, #1d4ed8);
+  font-weight: 600;
+}
+.uh-nav__count {
+  margin-left: auto;
+  font-size: 12px; font-weight: 400;
+  color: #94a3b8;
+}
+@media (min-width: 64rem) {
+  .uh-nav { flex-direction: column; overflow: visible; padding-bottom: 0; }
+  .uh-nav__item { white-space: normal; }
+}
+
+/* 插件 tab filter（addons 子页面局部样式） */
+.uh-addon-filter__btn {
+  border-radius: 4px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: all .15s;
+}
+.uh-addon-filter__btn:hover { color: #0f172a; }
+.uh-addon-filter__btn--active {
+  background: var(--color-brand-50, #eff6ff);
+  color: var(--color-brand-700, #1d4ed8);
+  font-weight: 600;
+}
+
+/* 徽章墙：已获得 vs 未获得 */
+.uh-badge-cell {
+  position: relative;
+  cursor: default;
+  transition: transform .15s;
+}
+.uh-badge-cell:hover { transform: translateY(-1px); }
+
+.uh-badge-circle {
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  font-size: 18px;
+  color: #fff;
+}
+
+/* 已获得徽章：高亮（金色边框 + 微缩放 + 阴影） */
+.uh-badge-cell--earned .uh-badge-circle {
+  box-shadow: 0 0 0 2px #fbbf24, 0 4px 8px rgba(251, 191, 36, 0.25);
+}
+.uh-badge-cell--earned .uh-badge-circle {
+  transform: scale(1.05);
+}
+
+/* 未获得徽章：灰度 + 半透明 + 锁图标 */
+.uh-badge-cell--locked .uh-badge-circle {
+  filter: grayscale(0.85);
+  opacity: 0.35;
+}
+.uh-badge-cell--locked {
+  opacity: 0.65;
+}
+.uh-badge-cell--locked::after {
+  content: '\eae2';  /* tabler ti-lock */
+  font-family: 'tabler-icons';
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 22px);
+  font-size: 11px;
+  color: #94a3b8;
+}
