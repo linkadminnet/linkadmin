@@ -98,6 +98,23 @@ php artisan serve --host=0.0.0.0 --port=8765
 - [插件市场](https://linkadmin.cn/addon)
 - [GitHub 仓库](https://github.com/linkadminnet/linkadmin)
 
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="https://storage.linkadmin.cn/public/linkadmin-qq.jpg" width="220" alt="LinkAdmin QQ 交流群二维码">
+      <br><br>
+      <b>QQ 交流群</b><br>
+      <sub>扫码进群 · 技术交流 / 需求接龙 / 插件共创</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="https://storage.linkadmin.cn/public/linkadmin-wechat.jpg" width="220" alt="LinkAdmin 微信公众号二维码">
+      <br><br>
+      <b>微信公众号</b><br>
+      <sub>扫码关注 · 版本动态 / 使用教程 / 插件上新</sub>
+    </td>
+  </tr>
+</table>
+
 ## 项目预览
 
 | 后台 | 用户端 |
