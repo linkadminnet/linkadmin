@@ -34,7 +34,7 @@
 
 <br>
 <div align="center">
-  <img src="https://storage.linkadmin.cn/public/screenshots/admin-shell.png" />
+  <img src="https://cos.linkadmin.cn/public/screenshots/admin-shell.png" />
 </div>
 <br>
 
@@ -101,13 +101,13 @@ php artisan serve --host=0.0.0.0 --port=8765
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="https://storage.linkadmin.cn/public/linkadmin-qq.jpg" width="220" alt="LinkAdmin QQ 交流群二维码">
+      <img src="https://cos.linkadmin.cn/public/linkadmin-qq.jpg" width="220" alt="LinkAdmin QQ 交流群二维码">
       <br><br>
       <b>QQ 交流群</b><br>
       <sub>扫码进群 · 技术交流 / 需求接龙 / 插件共创</sub>
     </td>
     <td align="center" width="50%">
-      <img src="https://storage.linkadmin.cn/public/linkadmin-wechat.jpg" width="220" alt="LinkAdmin 微信公众号二维码">
+      <img src="https://cos.linkadmin.cn/public/linkadmin-wechat.jpg" width="220" alt="LinkAdmin 微信公众号二维码">
       <br><br>
       <b>微信公众号</b><br>
       <sub>扫码关注 · 版本动态 / 使用教程 / 插件上新</sub>
@@ -119,10 +119,10 @@ php artisan serve --host=0.0.0.0 --port=8765
 
 | 后台 | 用户端 |
 | --- | --- |
-| ![后台登录](https://storage.linkadmin.cn/public/screenshots/admin-login.png) | ![用户端首页](https://storage.linkadmin.cn/public/screenshots/web-home.png) |
-| ![控制台](https://storage.linkadmin.cn/public/screenshots/admin-dashboard.png) | ![用户端登录](https://storage.linkadmin.cn/public/screenshots/web-login.png) |
-| ![插件管理](https://storage.linkadmin.cn/public/screenshots/admin-marketplace.png) | ![个人设置](https://storage.linkadmin.cn/public/screenshots/web-settings.png) |
-| ![权限规则](https://storage.linkadmin.cn/public/screenshots/admin-rule.png) | ![系统设置](https://storage.linkadmin.cn/public/screenshots/admin-setting.png) |
+| ![后台登录](https://cos.linkadmin.cn/public/screenshots/admin-login.png) | ![用户端首页](https://cos.linkadmin.cn/public/screenshots/web-home.png) |
+| ![控制台](https://cos.linkadmin.cn/public/screenshots/admin-dashboard.png) | ![用户端登录](https://cos.linkadmin.cn/public/screenshots/web-login.png) |
+| ![插件管理](https://cos.linkadmin.cn/public/screenshots/admin-marketplace.png) | ![个人设置](https://cos.linkadmin.cn/public/screenshots/web-settings.png) |
+| ![权限规则](https://cos.linkadmin.cn/public/screenshots/admin-rule.png) | ![系统设置](https://cos.linkadmin.cn/public/screenshots/admin-setting.png) |
 
 ## 特别鸣谢
 
