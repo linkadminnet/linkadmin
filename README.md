@@ -13,16 +13,16 @@
         <img src="https://img.shields.io/badge/Laravel-13.31-blue?color=91aac3&labelColor=439EFD" alt="Laravel">
     </a>
     <a href="https://www.php.net/" target="_blank">
-        <img src="https://img.shields.io/badge/PHP-%3E 8.4-brightgreen?color=91aac3&labelColor=439EFD" alt="PHP">
+        <img src="https://img.shields.io/badge/PHP-%3E%3D%208.4-brightgreen?color=91aac3&labelColor=439EFD" alt="PHP">
     </a>
     <a href="https://www.mysql.com/" target="_blank">
-        <img src="https://img.shields.io/badge/MySQL-%3E 5.7-blue?color=91aac3&labelColor=439EFD" alt="MySQL">
+        <img src="https://img.shields.io/badge/MySQL-%3E%3D%205.7-blue?color=91aac3&labelColor=439EFD" alt="MySQL">
     </a>
     <a href="https://tailwindcss.com/" target="_blank">
         <img src="https://img.shields.io/badge/Tailwind-4.3.3-brightgreen?color=91aac3&labelColor=439EFD" alt="Tailwind">
     </a>
-    <a href="https://prelineui.com/" target="_blank">
-        <img src="https://img.shields.io/badge/Preline-UI-v5-blue?color=91aac3&labelColor=439EFD" alt="Preline">
+    <a href="https://preline.com/" target="_blank">
+        <img src="https://img.shields.io/badge/Preline-UI%20v5-blue?color=91aac3&labelColor=439EFD" alt="Preline">
     </a>
     <a href="https://vite.dev/" target="_blank">
         <img src="https://img.shields.io/badge/Vite-7-brightgreen?color=91aac3&labelColor=439EFD" alt="Vite">
@@ -40,7 +40,9 @@
 
 ## 介绍
 
-🌈 基于 `Laravel 13` + `PHP 8.4` + `MySQL` + `Tailwind CSS 4` + `Preline UI 5` 的后台管理系统，完整提供**后台 / 用户端 / 开放接口**三端源码，开箱即用，无需授权即可免费商用。框架层只放横切能力（鉴权 / 上传 / 审计 / 菜单 / 配置 / RBAC），业务能力全部下沉到**插件** —— 插件可装可卸、可发市场，**框架对业务零反向依赖**。
+🌈 基于 `Laravel 13` + `PHP 8.4` + `MySQL` + `Tailwind CSS 4` + `Preline UI 5` 的后台管理系统，完整提供**后台 / 用户端 / 开放接口**三端源码，开箱即用，无需授权即可免费商用。
+
+框架层只放横切能力（鉴权 / 上传 / 审计 / 菜单 / 配置 / RBAC），业务能力全部下沉到**插件** —— 插件可装可卸、可发市场，**框架对业务零反向依赖**。
 
 ## 主要特性
 
@@ -62,34 +64,64 @@
 
 ## 安装使用
 
+三种装法，任选其一。
+
 ### 一、克隆项目
 
 ```bash
 git clone https://github.com/linkadminnet/linkadmin
-```
-
-### 二、装依赖
-
-```bash
+cd linkadmin
 composer install
-
-# 取回「安装向导」插件（零 DB 依赖，可反复执行）
-php artisan addon:bootstrap
-
-# 装前端依赖 + 构建
-npm install && npm run build
+php artisan addon:bootstrap      # 取回安装向导
 ```
 
-> 插件引擎 `linkadmin/linkadmin-engine` 是独立的 composer 包，**跟着框架的 `composer install` 一起装**，不用单独 clone。
-
-### 三、起服务
+### 二、一步到位
 
 ```bash
-php artisan serve --host=0.0.0.0 --port=8765
+composer create-project linkadmin/linkadmin
+cd linkadmin
 ```
 
-> 浏览器打开 [http://127.0.0.1:8765/install](http://127.0.0.1:8765/install) 走完向导 4 步即可。
-> 管理员账号由向导第 3 步创建（用户名 + 口令自己填），**没有内置默认口令**。
+> 依赖和安装向导都自动搞定。
+
+### 三、纯 artisan（不装向导）
+
+服务器部署 / 市场不可达时用：
+
+```bash
+cp .env.example .env && php artisan key:generate
+# 改 .env：DB_* / INSTALL_COMPLETED=true
+
+php artisan migrate --force           # 建表
+php artisan db:seed --force           # 规则 + 设置
+php artisan system:rbac-sync --roles  # 内置角色 / 用户组
+php artisan storage:link              # 公开附件直出
+```
+
+框架没有建账号的命令，用 tinker 建一条（需 dev 依赖）：
+
+```bash
+php artisan tinker --execute="
+\$role = \App\Common\Models\AdminRole::where('name', '管理员')->first();
+\$admin = \App\Common\Models\Admin::updateOrCreate(['username' => 'admin'], ['password' => \Illuminate\Support\Facades\Hash::make('你的口令'), 'nickname' => 'Administrator', 'status' => 1, 'password_changed_at' => now()]);
+\App\Common\Models\AdminRoleAssign::firstOrCreate(['admin_id' => \$admin->id, 'role_id' => \$role->id], ['created_aid' => \$admin->id]);
+"
+```
+
+### 起服务
+
+```bash
+php artisan serve
+```
+
+| 装法 | 打开 |
+| --- | --- |
+| 一 / 二 | [http://127.0.0.1:8000/install](http://127.0.0.1:8000/install)（向导 4 步） |
+| 三 | [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin)（上面建的账号） |
+
+> 前端产物已入库，不用 `npm install`。
+> `.env` 由安装向导生成（数据库 / 管理员 / 站点名 / APP_KEY），**没有内置默认口令**。
+> 地区数据不随包发布，要用「地区选择器」得自备 CSV（`database/seeders/data/README.md`）。
 
 ## 联系我们
 
@@ -128,7 +160,7 @@ php artisan serve --host=0.0.0.0 --port=8765
 
 - 💕 感谢巨人提供肩膀，排名不分先后
 - [Laravel](https://laravel.com/)
-- [Tailwind CSS](https://tailwindcss.com/) · [Preline UI](https://prelineui.com/)
+- [Tailwind CSS](https://tailwindcss.com/) · [Preline UI](https://preline.com/)
 - [Tabler Icons](https://tabler.io/icons) · [Tabulator](https://tabulator.info/) · [Chart.js](https://www.chartjs.org/)
 - [Vite](https://vite.dev/) · [Composer](https://getcomposer.org/)
 
